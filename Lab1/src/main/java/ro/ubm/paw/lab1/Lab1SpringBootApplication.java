@@ -1,0 +1,13 @@
+package ro.ubm.paw.lab1;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class Lab1SpringBootApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(Lab1SpringBootApplication.class, args);
+    }
+
+}
