@@ -1,9 +1,9 @@
-package ro.ubm.paw.lab1.notificare;
+package ro.ubm.paw.lab1.notificari;
 
 import org.springframework.stereotype.Service;
 
 @Service("sms") // Numele specific al bean-ului, folosit ulterior cu @Qualifier("sms")
-public class SmsNotificationService implements ro.ubm.paw.lab1.notificare.NotificationService {
+public class SmsNotificationService implements NotificationService {
 
     @Override
     public String send(String destinatar, String mesaj) {

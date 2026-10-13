@@ -25,7 +25,7 @@ public class HelloController {
 
     @GetMapping("/comanda")
     public String comanda(@RequestParam String client,
-                          @RequestParam(defaultValue = "false") boolean urgenta) {
-        return orderService.plaseazaComanda(client, urgenta);
+                          @RequestParam(defaultValue = "email") String canal) {
+        return orderService.plaseazaComandaPeCanal(client, canal);
     }
 }

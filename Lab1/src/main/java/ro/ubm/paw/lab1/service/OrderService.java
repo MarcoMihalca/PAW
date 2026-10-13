@@ -1,36 +1,37 @@
 package ro.ubm.paw.lab1.service;
 
-import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import ro.ubm.paw.lab1.notificare.NotificationService;
+import ro.ubm.paw.lab1.notificari.NotificationService;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.Map;
 
 @Service
 public class OrderService {
 
-    // Primește @Primary (EmailNotificationService)
-    private final NotificationService notificare;
-
-    // Primește explicit bean-ul "sms"
-    private final NotificationService notificareUrgenta;
-
-    // Bean-ul definit în AppConfig
+    private final Map<String, NotificationService> notificatori;
     private final Clock clock;
+    private final String sablonMesaj;
 
-    // Fiind un singur constructor, Spring face automat injecția (fără @Autowired)
-    public OrderService(NotificationService notificare,
-                        @Qualifier("sms") NotificationService notificareUrgenta,
-                        Clock clock) {
-        this.notificare = notificare;
-        this.notificareUrgenta = notificareUrgenta;
+    public OrderService(Map<String, NotificationService> notificatori,
+                        Clock clock,
+                        @Value("${app.mesaj.comanda:Comanda primita la %s}") String sablonMesaj) {
+        this.notificatori = notificatori;
         this.clock = clock;
+        this.sablonMesaj = sablonMesaj;
     }
 
-    public String plaseazaComanda(String client, boolean urgenta) {
-        String mesaj = "Comanda primita la " + LocalDateTime.now(clock).withNano(0);
-        return urgenta ? notificareUrgenta.send(client, mesaj)
-                : notificare.send(client, mesaj);
+    public String plaseazaComandaPeCanal(String client, String canal) {
+        NotificationService service = notificatori.get(canal.toLowerCase());
+        if (service == null) {
+            throw new IllegalArgumentException("Canal de notificare necunoscut: " + canal +
+                    ". Canale disponibile: " + notificatori.keySet());
+        }
+
+        String dataOra = LocalDateTime.now(clock).withNano(0).toString();
+        String mesaj = String.format(sablonMesaj, dataOra);
+        return service.send(client, mesaj);
     }
 }
