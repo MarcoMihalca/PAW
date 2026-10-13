@@ -3,7 +3,7 @@ package ro.ubm.paw.lab1;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-import ro.ubm.paw.lab1.notificare.NotificationService;
+import ro.ubm.paw.lab1.notificari.NotificationService;
 
 @Component
 public class StartupRunner implements CommandLineRunner {
