@@ -5,25 +5,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="f865b2f2-d1b6-4275-a84f-7465ae24eff9" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/Lab1/.gitattributes" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Lab1/.gitignore" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Lab1/.mvn/wrapper/maven-wrapper.properties" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Lab1/mvnw" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Lab1/mvnw.cmd" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Lab1/pom.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Lab1/src/main/java/ro/ubm/paw/lab1/Lab1SpringBootApplication.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Lab1/src/main/java/ro/ubm/paw/lab1/StartupRunner.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Lab1/src/main/java/ro/ubm/paw/lab1/VisitCounter.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Lab1/src/main/java/ro/ubm/paw/lab1/config/AppConfig.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Lab1/src/main/java/ro/ubm/paw/lab1/notificari/EmailNotificationService.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Lab1/src/main/java/ro/ubm/paw/lab1/notificari/NotificationService.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Lab1/src/main/java/ro/ubm/paw/lab1/notificari/PushNotificationService.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Lab1/src/main/java/ro/ubm/paw/lab1/notificari/SmsNotificationService.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Lab1/src/main/java/ro/ubm/paw/lab1/service/OrderService.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Lab1/src/main/java/ro/ubm/paw/lab1/web/HelloController.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Lab1/src/main/resources/application.properties" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Lab1/src/test/java/ro/ubm/paw/lab1/Lab1SpringBootApplicationTests.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Lab1/src/test/java/ro/ubm/paw/lab1/service/OrderServiceTest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -37,10 +21,10 @@
     <commands />
     <urls />
   </component>
-  <component name="ProjectColorInfo"><![CDATA[{
-  "associatedIndex": 2,
-  "fromUser": false
-}]]></component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 2,
+  &quot;fromUser&quot;: false
+}</component>
   <component name="ProjectId" id="3LKB7Om27KQVTMFdrmmwOyGcQiL" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
@@ -58,6 +42,7 @@
     "git-widget-placeholder": "main",
     "junie.onboarding.icon.badge.shown": "true",
     "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "C:/Users/marco/Documents/Facultate/IV/PAW/PAW",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
@@ -66,6 +51,15 @@
     "to.speed.mode.migration.done": "true"
   }
 }]]></component>
+  <component name="RunManager">
+    <configuration name="CyclingPortalApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <module name="cycling-portal" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="ro.paw.cycling.CyclingPortalApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+  </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
