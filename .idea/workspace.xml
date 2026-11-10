@@ -5,9 +5,25 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="f865b2f2-d1b6-4275-a84f-7465ae24eff9" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules.xml" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/NOTE_PREZENTARE_PROFESOR.md" beforeDir="false" afterPath="$PROJECT_DIR$/NOTE_PREZENTARE_PROFESOR.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/controller/ApiStatusController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/controller/ApiStatusController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/controller/AppFeatureController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/controller/AppFeatureController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/controller/CyclingChallengeController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/controller/CyclingChallengeController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/repository/UserRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/repository/UserRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/service/AppFeatureService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/service/AppFeatureService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/service/CyclingChallengeService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/service/CyclingChallengeService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/service/UserService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/service/UserService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/application.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/application.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/controller/ApiStatusController.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ro/paw/cycling/controller/ApiStatusController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/controller/AppFeatureController.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ro/paw/cycling/controller/AppFeatureController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/controller/CyclingChallengeController.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ro/paw/cycling/controller/CyclingChallengeController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/repository/UserRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ro/paw/cycling/repository/UserRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/service/AppFeatureService.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ro/paw/cycling/service/AppFeatureService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/service/CyclingChallengeService.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ro/paw/cycling/service/CyclingChallengeService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/service/UserService.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ro/paw/cycling/service/UserService.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -17,6 +33,18 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
+  <component name="GitHubPullRequestSearchHistory"><![CDATA[{
+  "lastFilter": {
+    "state": "OPEN",
+    "assignee": "MarcoMihalca"
+  }
+}]]></component>
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/MarcoMihalca/PAW.git",
+    "accountId": "dc0043bc-7a62-49a4-a25f-1d9af7169055"
+  }
+}]]></component>
   <component name="McpProjectServerCommands">
     <commands />
     <urls />
@@ -32,14 +60,30 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
+    "HTTP Request.api | 1.1 Vezi lista de provocari (PUBLIC -> 200 OK).executor": "Run",
+    "HTTP Request.api | 2.1 Incearca sa vezi turele unei provocari FARA sa fii logat (-> 401 Unauthorized).executor": "Run",
+    "HTTP Request.api | 3.1 Login ca alex_rider (USER) - salveaza automat userToken.executor": "Run",
+    "HTTP Request.api | 3.2 Verifica cine esti cu token-ul de USER (-> 200 OK).executor": "Run",
+    "HTTP Request.api | 3.3 Ca USER logat, vezi turele provocarii ##1 (-> 200 OK, permis pentru logati!).executor": "Run",
+    "HTTP Request.api | 3.4 Ca USER logat, inregistreaza o tura noua la provocarea ##1 (-> 201 Created!).executor": "Run",
+    "HTTP Request.api | 3.5 Ca USER logat, incearca sa accesezi o ruta de ADMIN (GET /api/users -> 403 Forbidden!).executor": "Run",
+    "HTTP Request.api | 4.1 Login ca admin_marco (ADMIN) - salveaza automat adminToken.executor": "Run",
+    "HTTP Request.api | 4.2 Ca ADMIN, vezi toti utilizatorii din baza de date (-> 200 OK!).executor": "Run",
+    "HTTP Request.api | 4.3 Ca ADMIN, creeaza o provocare noua de ciclism (-> 201 Created!).executor": "Run",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RequestMappingsPanelOrder0": "0",
+    "RequestMappingsPanelOrder1": "1",
+    "RequestMappingsPanelWidth0": "75",
+    "RequestMappingsPanelWidth1": "75",
     "RunOnceActivity.MCP Project settings loaded": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "Spring Boot.CyclingPortalApplication.executor": "Run",
     "codeWithMe.voiceChat.enabledByDefault": "false",
     "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
-    "git-widget-placeholder": "main",
+    "git-widget-placeholder": "Spring-Security",
+    "git.auto.fetch.suggestion.counter": "1",
     "junie.onboarding.icon.badge.shown": "true",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "C:/Users/marco/Documents/Facultate/IV/PAW/PAW",
@@ -51,7 +95,39 @@
     "to.speed.mode.migration.done": "true"
   }
 }]]></component>
-  <component name="RunManager">
+  <component name="RunDashboard">
+    <option name="configurationStatuses">
+      <map>
+        <entry key="HttpClient.HttpRequestRunConfigurationType">
+          <value>
+            <map>
+              <entry key="api | 3.4 Ca USER logat, inregistreaza o tura noua la provocarea ##1 (-&gt; 201 Created!)" value="STOPPED" />
+              <entry key="api | 3.5 Ca USER logat, incearca sa accesezi o ruta de ADMIN (GET /api/users -&gt; 403 Forbidden!)" value="STOPPED" />
+              <entry key="api | 4.1 Login ca admin_marco (ADMIN) - salveaza automat adminToken" value="STOPPED" />
+              <entry key="api | 4.2 Ca ADMIN, vezi toti utilizatorii din baza de date (-&gt; 200 OK!)" value="STOPPED" />
+              <entry key="api | 4.3 Ca ADMIN, creeaza o provocare noua de ciclism (-&gt; 201 Created!)" value="STOPPED" />
+            </map>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="RunManager" selected="Spring Boot.CyclingPortalApplication">
+    <configuration name="api | 3.4 Ca USER logat, inregistreaza o tura noua la provocarea ##1 (-&gt; 201 Created!)" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" nameIsGenerated="true" path="$PROJECT_DIR$/http/api.http" executionIdentifier="3.4 Ca USER logat, inregistreaza o tura noua la provocarea ##1 (-&gt; 201 Created!)" index="8" runType="Run single request">
+      <method v="2" />
+    </configuration>
+    <configuration name="api | 3.5 Ca USER logat, incearca sa accesezi o ruta de ADMIN (GET /api/users -&gt; 403 Forbidden!)" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" nameIsGenerated="true" path="$PROJECT_DIR$/http/api.http" executionIdentifier="3.5 Ca USER logat, incearca sa accesezi o ruta de ADMIN (GET /api/users -&gt; 403 Forbidden!)" index="9" runType="Run single request">
+      <method v="2" />
+    </configuration>
+    <configuration name="api | 4.1 Login ca admin_marco (ADMIN) - salveaza automat adminToken" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" nameIsGenerated="true" path="$PROJECT_DIR$/http/api.http" executionIdentifier="4.1 Login ca admin_marco (ADMIN) - salveaza automat adminToken" index="10" runType="Run single request">
+      <method v="2" />
+    </configuration>
+    <configuration name="api | 4.2 Ca ADMIN, vezi toti utilizatorii din baza de date (-&gt; 200 OK!)" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" nameIsGenerated="true" path="$PROJECT_DIR$/http/api.http" executionIdentifier="4.2 Ca ADMIN, vezi toti utilizatorii din baza de date (-&gt; 200 OK!)" index="11" runType="Run single request">
+      <method v="2" />
+    </configuration>
+    <configuration name="api | 4.3 Ca ADMIN, creeaza o provocare noua de ciclism (-&gt; 201 Created!)" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" nameIsGenerated="true" path="$PROJECT_DIR$/http/api.http" executionIdentifier="4.3 Ca ADMIN, creeaza o provocare noua de ciclism (-&gt; 201 Created!)" index="12" runType="Run single request">
+      <method v="2" />
+    </configuration>
     <configuration name="CyclingPortalApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
       <module name="cycling-portal" />
       <option name="SPRING_BOOT_MAIN_CLASS" value="ro.paw.cycling.CyclingPortalApplication" />
@@ -59,6 +135,15 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
+    <recent_temporary>
+      <list>
+        <item itemvalue="HTTP Request.api | 4.3 Ca ADMIN, creeaza o provocare noua de ciclism (-&gt; 201 Created!)" />
+        <item itemvalue="HTTP Request.api | 4.2 Ca ADMIN, vezi toti utilizatorii din baza de date (-&gt; 200 OK!)" />
+        <item itemvalue="HTTP Request.api | 4.1 Login ca admin_marco (ADMIN) - salveaza automat adminToken" />
+        <item itemvalue="HTTP Request.api | 3.5 Ca USER logat, incearca sa accesezi o ruta de ADMIN (GET /api/users -&gt; 403 Forbidden!)" />
+        <item itemvalue="HTTP Request.api | 3.4 Ca USER logat, inregistreaza o tura noua la provocarea ##1 (-&gt; 201 Created!)" />
+      </list>
+    </recent_temporary>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>

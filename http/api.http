@@ -1,0 +1,97 @@
+### Variabila de baza pentru serverul local
+@baza = http://localhost:8080/api
+
+# =====================================================================
+# 1. RUTE PUBLICE (Fara autentificare -> 200 OK)
+# =====================================================================
+
+### 1.1 Vezi lista de provocari (PUBLIC -> 200 OK)
+GET {{baza}}/challenges
+
+### 1.2 Vezi functionalitatile aplicatiei mobile (PUBLIC -> 200 OK)
+GET {{baza}}/features
+
+
+# =====================================================================
+# 2. TESTARE RESTRICTII FARA TOKEN (401 Unauthorized - ProblemDetail)
+# =====================================================================
+
+### 2.1 Incearca sa vezi turele unei provocari FARA sa fii logat (-> 401 Unauthorized)
+GET {{baza}}/challenges/1/entries
+
+### 2.2 Incearca sa vezi lista de utilizatori FARA sa fii logat (-> 401 Unauthorized)
+GET {{baza}}/users
+
+
+# =====================================================================
+# 3. AUTENTIFICARE CA CICLIST OBISNUIT (ROL: USER)
+# =====================================================================
+
+### 3.1 Login ca alex_rider (USER) - salveaza automat userToken
+POST {{baza}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "alex.ionescu@veloapp.ro",
+  "password": "client1234"
+}
+
+> {% client.global.set("userToken", response.body.accessToken); %}
+
+### 3.2 Verifica cine esti cu token-ul de USER (-> 200 OK)
+GET {{baza}}/auth/me
+Authorization: Bearer {{userToken}}
+
+### 3.3 Ca USER logat, vezi turele provocarii #1 (-> 200 OK, permis pentru logati!)
+GET {{baza}}/challenges/1/entries
+Authorization: Bearer {{userToken}}
+
+### 3.4 Ca USER logat, inregistreaza o tura noua la provocarea #1 (-> 201 Created!)
+POST {{baza}}/challenges/1/entries
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "loggedKm": 52.50,
+  "avgSpeedKmh": 28.40,
+  "comment": "Tura de antrenament adaugata cu token JWT de USER!"
+}
+
+### 3.5 Ca USER logat, incearca sa accesezi o ruta de ADMIN (GET /api/users -> 403 Forbidden!)
+GET {{baza}}/users
+Authorization: Bearer {{userToken}}
+
+
+# =====================================================================
+# 4. AUTENTIFICARE CA ADMINISTRATOR (ROL: ADMIN)
+# =====================================================================
+
+### 4.1 Login ca admin_marco (ADMIN) - salveaza automat adminToken
+POST {{baza}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "marco.admin@veloapp.ro",
+  "password": "admin1234"
+}
+
+> {% client.global.set("adminToken", response.body.accessToken); %}
+
+### 4.2 Ca ADMIN, vezi toti utilizatorii din baza de date (-> 200 OK!)
+GET {{baza}}/users
+Authorization: Bearer {{adminToken}}
+
+### 4.3 Ca ADMIN, creeaza o provocare noua de ciclism (-> 201 Created!)
+POST {{baza}}/challenges
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "title": "Catararea Transalpina - Ranca KOM",
+  "description": "Provocare noua creata de ADMIN prin JWT.",
+  "location": "Novaci - Ranca (DN67C)",
+  "difficulty": "PRO",
+  "routeDistanceKm": 34.00,
+  "elevationGainM": 1550,
+  "targetTotalKm": 1800.00
+}

@@ -1,0 +1,35 @@
+[
+  {
+    "id": 1,
+    "challengeId": 1,
+    "userId": 2,
+    "username": "alex_rider",
+    "riderFullName": "Alexandru Ionescu",
+    "loggedKm": 125.00,
+    "avgSpeedKmh": 26.40,
+    "comment": "Urcare dinspre Cartisoara, vreme perfecta pentru sosea!",
+    "createdAt": "2026-11-03T09:17:29.923146"
+  },
+  {
+    "id": 2,
+    "challengeId": 1,
+    "userId": 3,
+    "username": "elena_mtb",
+    "riderFullName": "Elena Radulescu",
+    "loggedKm": 90.50,
+    "avgSpeedKmh": 23.10,
+    "comment": "Traseu complet sincronizat din aplicatia mobila.",
+    "createdAt": "2026-11-03T09:17:29.923146"
+  },
+  {
+    "id": 3,
+    "challengeId": 1,
+    "userId": 2,
+    "username": "alex_rider",
+    "riderFullName": "Alexandru Ionescu",
+    "loggedKm": 100.00,
+    "avgSpeedKmh": 27.80,
+    "comment": "A doua tura din saptamana pe Transfagarasan.",
+    "createdAt": "2026-11-03T09:17:29.923146"
+  }
+]

@@ -18,16 +18,23 @@ public class ApiStatusController {
         Map<String, Object> info = new LinkedHashMap<>();
         info.put("application", "Cycling Mobile App - Presentation & Community Portal API");
         info.put("status", "RUNNING");
-        info.put("endpoints", List.of(
-                "GET /api/features",
-                "GET /api/features?highlighted=true",
-                "GET /api/features?category=NAVIGATION",
-                "GET /api/challenges",
-                "GET /api/challenges?search=Transfagarasan",
-                "GET /api/challenges?difficulty=PRO",
-                "GET /api/challenges/1",
-                "GET /api/challenges/1/entries",
-                "GET /api/users"
+        info.put("publicEndpoints", List.of(
+                "POST /api/auth/login",
+                "POST /api/auth/register",
+                "GET  /api/features",
+                "GET  /api/challenges"
+        ));
+        info.put("authenticatedUserEndpoints", List.of(
+                "GET  /api/auth/me",
+                "GET  /api/challenges/{id}/entries",
+                "POST /api/challenges/{id}/entries"
+        ));
+        info.put("adminOnlyEndpoints", List.of(
+                "GET    /api/users",
+                "POST   /api/challenges",
+                "DELETE /api/challenges/{id}",
+                "POST   /api/features",
+                "DELETE /api/features/{id}"
         ));
         return ResponseEntity.ok(info);
     }
