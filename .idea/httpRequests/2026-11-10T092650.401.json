@@ -1,0 +1,7 @@
+{
+  "type": "about:blank",
+  "title": "Neautentificat (401)",
+  "status": 401,
+  "detail": "Trebuie sa fiti autentificat. Trimiteti un token JWT valid in header-ul Authorization: Bearer <token>",
+  "instance": "/api/challenges/1/entries"
+}

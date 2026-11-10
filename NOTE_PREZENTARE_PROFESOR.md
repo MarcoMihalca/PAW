@@ -54,4 +54,21 @@ Acest fișier păstrează ideile tehnice cheie pe care să le menționezi la sus
 * Adresele precum `/api/features`, `/api/challenges`, `/api/challenges/{id}/entries` sau `/api/users` se numesc **Rute API** sau **Endpoint-uri REST**.
 * **Rolul lor:** Frontend-ul (browserul sau aplicația mobilă) nu se conectează niciodată direct la baza de date PostgreSQL din motive de securitate. În schimb, apelează aceste endpoint-uri REST expuse de clasele `@RestController` (prin `@RequestMapping` și `@GetMapping` / `@PostMapping`), care trec prin stratul `@Service` și `@Repository` (JPA) și returnează datele sub formă de DTO-uri serializate în **JSON**.
 
+---
+
+### 8. Spring Security & JWT (Întrebările de verificare din Laboratorul 4)
+* **De ce am ales JWT în loc de Sesiune (`JSESSIONID`)?**
+  * Cu **Sesiune**, identitatea stă pe server în memorie și browserul trimite automat un cookie (`JSESSIONID`).
+  * Cu **JWT (Stateless)**, serverul nu ține sesiuni în memorie: la `POST /api/auth/login`, serverul semnează criptografic (`HMAC-SHA256`) un token care conține `sub` (emailul), `roles` (`USER` / `ADMIN`) și `exp` (timpul de expirare). Clientul (JavaScript asincron sau aplicația mobilă de ciclism) îl trimite explicit în header-ul `Authorization: Bearer <token>`.
+* **De ce API-ul cu JWT NU are nevoie de protecție CSRF (`csrf.disable()`)?**
+  * Atacul **CSRF (Cross-Site Request Forgery)** profită de faptul că browserul atașează **automat** cookie-urile de sesiune (`JSESSIONID`) când un site străin trimite un formular ascuns către serverul nostru.
+  * La **JWT**, nu folosim cookie-uri de sesiune — token-ul JWT este pus manual din JavaScript în header-ul `Authorization: Bearer ...`, iar un site străin nu poate atașa acel header automat.
+* **Diferența dintre `401 Unauthorized` și `403 Forbidden`:**
+  * **`401 Unauthorized` (Neautentificat):** „Nu știm cine ești” — lipsește token-ul JWT, este expirat sau are semnătura invalidă (de ex. când accesezi `/api/challenges/1/entries` fără să fii logat).
+  * **`403 Forbidden` (Acces interzis):** „Știm cine ești, dar nu ai voie” — token-ul JWT este valid (ești logat ca `USER`), dar încerci o operație permisă doar pentru `ADMIN` (de ex. `GET /api/users` sau `POST /api/challenges`).
+* **Dubla linie de apărare (`SecurityConfig` + `@PreAuthorize`):**
+  * Prima verificare se face în filtrul HTTP (`SecurityConfig`) pe baza URL-ului (`requestMatchers`).
+  * A doua linie de apărare este adnotarea `@PreAuthorize("hasRole('ADMIN')")` / `@PreAuthorize("isAuthenticated()")` pusă direct pe metodele din `@Service`, care protejează operația indiferent de unde este apelată.
+
+
 

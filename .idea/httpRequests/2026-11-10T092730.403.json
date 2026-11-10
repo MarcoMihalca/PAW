@@ -1,0 +1,7 @@
+{
+  "type": "about:blank",
+  "title": "Acces interzis (403)",
+  "status": 403,
+  "detail": "Contul dumneavoastra nu are permisiunea (rolul) necesara pentru aceasta operatie.",
+  "instance": "/api/users"
+}
