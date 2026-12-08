@@ -62,7 +62,7 @@
 <footer class="site-footer" th:fragment="footer">
   <div class="container" style="padding: 28px 24px; border-top: 1px solid var(--border-subtle); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; color: var(--ink-secondary); font-size: var(--text-sm);">
     <div>
-      <strong>VeloApp</strong> — Portal Comunitate &amp; Provocări de Ciclism (Spring Boot + Thymeleaf + PostgreSQL)
+      <strong>VeloApp</strong> — Portal Comunitate &amp; Provocări de Ciclism (Spring Boot + Thymeleaf + SSE + PostgreSQL)
     </div>
     <div style="display: flex; gap: 16px;">
       <a th:href="@{/}">Acasă</a>
@@ -70,6 +70,74 @@
       <a th:href="@{/swagger-ui.html}" target="_blank" rel="noopener">OpenAPI / JWT</a>
     </div>
   </div>
+
+  <!-- Server-Sent Events (SSE) live notification stack -->
+  <div id="sse-toast-stack" class="sse-toast-stack" aria-live="polite"></div>
+
+  <script th:inline="none">
+    (function () {
+      if (typeof EventSource === "undefined") return;
+      const source = new EventSource("/sse/feed");
+      const statusPill = document.getElementById("sse-status-pill");
+      const feedList = document.getElementById("sse-live-list");
+      const toastStack = document.getElementById("sse-toast-stack");
+
+      function renderEvent(data) {
+        if (toastStack) {
+          const toast = document.createElement("div");
+          toast.className = "sse-toast";
+          const title = document.createElement("strong");
+          title.textContent = data.title || "Eveniment live";
+          const msg = document.createElement("div");
+          msg.textContent = data.message || "";
+          toast.appendChild(title);
+          toast.appendChild(msg);
+          if (data.challengeId) {
+            const link = document.createElement("a");
+            link.href = "/challenges/" + data.challengeId;
+            link.textContent = "Deschide provocarea";
+            toast.appendChild(link);
+          }
+          toastStack.prepend(toast);
+          setTimeout(() => toast.remove(), 8000);
+        }
+
+        if (feedList) {
+          const empty = feedList.querySelector("[data-empty]");
+          if (empty) empty.remove();
+          const li = document.createElement("li");
+          li.className = "sse-feed-item";
+          li.textContent = (data.title ? data.title + " — " : "") + (data.message || "");
+          feedList.prepend(li);
+          while (feedList.children.length > 4) {
+            feedList.lastElementChild.remove();
+          }
+        }
+      }
+
+      source.addEventListener("connected", function () {
+        if (statusPill) {
+          statusPill.textContent = "SSE LIVE";
+          statusPill.className = "pill-badge pill-badge--active";
+        }
+      });
+
+      source.addEventListener("entry-added", function (e) {
+        renderEvent(JSON.parse(e.data));
+      });
+
+      source.addEventListener("challenge-created", function (e) {
+        renderEvent(JSON.parse(e.data));
+      });
+
+      source.onerror = function () {
+        if (statusPill) {
+          statusPill.textContent = "SSE RECONNECT...";
+          statusPill.className = "pill-badge pill-badge--hard";
+        }
+      };
+    })();
+  </script>
 </footer>
 
 </body>

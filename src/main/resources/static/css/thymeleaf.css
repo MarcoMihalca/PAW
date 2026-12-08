@@ -315,3 +315,54 @@
 .section-heading h2 {
   font-family: var(--font-display);
 }
+
+/* Server-Sent Events (SSE) Live Feed & Notifications */
+.sse-feed-list {
+  list-style: none;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  display: grid;
+  gap: 8px;
+  font-size: var(--text-xs);
+}
+
+.sse-feed-item {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-canvas);
+  border-left: 3px solid var(--accent-pine);
+}
+
+.sse-toast-stack {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 80;
+  display: grid;
+  gap: 10px;
+  max-width: 360px;
+}
+
+.sse-toast {
+  background: var(--bg-dark);
+  color: var(--ink-on-dark);
+  border: 1px solid var(--border-dark);
+  border-left: 4px solid var(--accent-emerald-bright);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  box-shadow: var(--shadow-md);
+  font-size: var(--text-xs);
+}
+
+.sse-toast strong {
+  display: block;
+  font-size: var(--text-sm);
+  margin-bottom: 3px;
+}
+
+.sse-toast a {
+  color: var(--accent-emerald-bright);
+  text-decoration: underline;
+  font-weight: 600;
+}

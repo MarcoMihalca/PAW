@@ -34,7 +34,7 @@
             <div class="telemetry-label">Carpathian Peloton</div>
             <div class="telemetry-title">Sumar comunitate</div>
           </div>
-          <span class="pill-badge pill-badge--active">SSR LIVE</span>
+          <span id="sse-status-pill" class="pill-badge pill-badge--neutral">SSE CONNECTING...</span>
         </div>
 
         <div class="metric-strip" style="margin-top: 16px;">
@@ -51,6 +51,12 @@
             <span>Participări</span>
           </div>
         </div>
+
+        <ul id="sse-live-list" class="sse-feed-list" aria-label="Evenimente live SSE">
+          <li data-empty="true" style="color: var(--ink-secondary);">
+            Feed live SSE (<code>/sse/feed</code>) — turele și provocările noi apar instant aici.
+          </li>
+        </ul>
       </aside>
     </div>
   </section>

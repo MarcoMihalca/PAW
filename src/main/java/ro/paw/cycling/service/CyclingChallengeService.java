@@ -15,6 +15,7 @@ import ro.paw.cycling.dto.ChallengeEntryDto;
 import ro.paw.cycling.dto.CreateChallengeRequestDto;
 import ro.paw.cycling.dto.CreateEntryRequestDto;
 import ro.paw.cycling.dto.CyclingChallengeDto;
+import ro.paw.cycling.dto.LiveFeedEventDto;
 import ro.paw.cycling.repository.ChallengeEntryRepository;
 import ro.paw.cycling.repository.CyclingChallengeRepository;
 import ro.paw.cycling.repository.UserRepository;
@@ -30,16 +31,19 @@ public class CyclingChallengeService {
     private final CyclingChallengeRepository challengeRepository;
     private final ChallengeEntryRepository entryRepository;
     private final UserRepository userRepository;
+    private final LiveFeedSseService liveFeedSseService;
 
     // Constructor-based Dependency Injection
     public CyclingChallengeService(
             CyclingChallengeRepository challengeRepository,
             ChallengeEntryRepository entryRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            LiveFeedSseService liveFeedSseService
     ) {
         this.challengeRepository = challengeRepository;
         this.entryRepository = entryRepository;
         this.userRepository = userRepository;
+        this.liveFeedSseService = liveFeedSseService;
     }
 
     /**
@@ -140,7 +144,19 @@ public class CyclingChallengeService {
         challenge.setParticipantsCount(challenge.getParticipantsCount() + 1);
         challengeRepository.save(challenge);
 
-        return ChallengeEntryDto.fromEntity(savedEntry);
+        ChallengeEntryDto result = ChallengeEntryDto.fromEntity(savedEntry);
+
+        liveFeedSseService.broadcast("entry-added", new LiveFeedEventDto(
+                "ENTRY_ADDED",
+                "Tură nouă: " + challenge.getTitle(),
+                currentUser.getFirstName() + " " + currentUser.getLastName()
+                        + " a înregistrat " + request.loggedKm() + " km (total: "
+                        + challenge.getCurrentTotalKm() + " km).",
+                challenge.getId(),
+                LocalDateTime.now()
+        ));
+
+        return result;
     }
 
     /**
@@ -172,7 +188,19 @@ public class CyclingChallengeService {
         challenge.setStatus(ChallengeStatus.ACTIVE);
         challenge.setCreatedBy(adminUser);
 
-        return CyclingChallengeDto.fromEntity(challengeRepository.save(challenge));
+        CyclingChallenge saved = challengeRepository.save(challenge);
+        CyclingChallengeDto result = CyclingChallengeDto.fromEntity(saved);
+
+        liveFeedSseService.broadcast("challenge-created", new LiveFeedEventDto(
+                "CHALLENGE_CREATED",
+                "Provocare nouă: " + saved.getTitle(),
+                "Locație: " + saved.getLocation() + " • Dificultate: " + saved.getDifficulty()
+                        + " • Traseu: " + saved.getRouteDistanceKm() + " km.",
+                saved.getId(),
+                LocalDateTime.now()
+        ));
+
+        return result;
     }
 
     /**

@@ -87,7 +87,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/css/**", "/favicon.svg", "/assets/**", "/error").permitAll()
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                        .requestMatchers("/", "/challenges", "/challenges/*", "/login", "/register").permitAll()
+                        .requestMatchers("/", "/challenges", "/challenges/*", "/login", "/register", "/sse/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/challenges/*/entries").hasAnyRole("USER", "ADMIN")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
