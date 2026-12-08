@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ro"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:fragment="head(pageTitle)">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title th:text="${pageTitle} + ' — VeloApp'">VeloApp</title>
+  <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" th:href="@{/css/tokens.css}" />
+  <link rel="stylesheet" th:href="@{/css/base.css}" />
+  <link rel="stylesheet" th:href="@{/css/layout.css}" />
+  <link rel="stylesheet" th:href="@{/css/components.css}" />
+  <link rel="stylesheet" th:href="@{/css/thymeleaf.css}" />
+</head>
+
+<body>
+
+<header class="site-header" th:fragment="navbar(activePage)">
+  <div class="container header-inner">
+    <a class="brand" th:href="@{/}">
+      <span class="brand-mark" aria-hidden="true">V</span>
+      <span>
+        VeloApp
+        <span class="brand-sub">Thymeleaf SSR Portal</span>
+      </span>
+    </a>
+
+    <nav class="nav-links" aria-label="Navigare principală">
+      <a class="nav-link" th:href="@{/}" th:classappend="${activePage == 'home'} ? ' active'">Acasă</a>
+      <a class="nav-link" th:href="@{/challenges}" th:classappend="${activePage == 'challenges'} ? ' active'">Provocări</a>
+      <a class="nav-link" sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" th:classappend="${activePage == 'admin'} ? ' active'">Admin</a>
+      <a class="nav-link" th:href="@{/swagger-ui.html}" target="_blank" rel="noopener">Swagger API</a>
+    </nav>
+
+    <div class="header-actions">
+      <th:block sec:authorize="isAuthenticated()">
+        <span class="user-pill" sec:authentication="name">user@veloapp.ro</span>
+        <form class="inline-form" th:action="@{/logout}" method="post">
+          <button type="submit" class="btn btn-secondary">Deconectare</button>
+        </form>
+      </th:block>
+
+      <th:block sec:authorize="isAnonymous()">
+        <a class="btn btn-secondary" th:href="@{/login}">Autentificare</a>
+        <a class="btn btn-accent" th:href="@{/register}">Cont nou</a>
+      </th:block>
+    </div>
+  </div>
+</header>
+
+<div class="container" th:fragment="alerts">
+  <div th:if="${successMessage}" class="flash-banner flash-banner--success" role="status" th:text="${successMessage}"></div>
+  <div th:if="${errorMessage}" class="flash-banner flash-banner--error" role="alert" th:text="${errorMessage}"></div>
+  <div th:if="${param.logout}" class="flash-banner flash-banner--info" role="status">Te-ai deconectat cu succes.</div>
+</div>
+
+<footer class="site-footer" th:fragment="footer">
+  <div class="container" style="padding: 28px 24px; border-top: 1px solid var(--border-subtle); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; color: var(--ink-secondary); font-size: var(--text-sm);">
+    <div>
+      <strong>VeloApp</strong> — Portal Comunitate &amp; Provocări de Ciclism (Spring Boot + Thymeleaf + PostgreSQL)
+    </div>
+    <div style="display: flex; gap: 16px;">
+      <a th:href="@{/}">Acasă</a>
+      <a th:href="@{/challenges}">Provocări</a>
+      <a th:href="@{/swagger-ui.html}" target="_blank" rel="noopener">OpenAPI / JWT</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

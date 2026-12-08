@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Autentificare')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar(${activePage})}"></header>
+
+<main id="main-content" class="container">
+  <div th:replace="~{fragments/layout :: alerts}"></div>
+
+  <section class="auth-shell">
+    <h1>Autentificare</h1>
+    <p class="subtitle">Intră în contul tău VeloApp pentru a înregistra ture și a participa la provocări.</p>
+
+    <div th:if="${param.error}" class="flash-banner flash-banner--error" role="alert" style="margin-top: 0;">
+      Email/username sau parolă incorectă.
+    </div>
+
+    <form th:action="@{/login}" method="post" class="form-grid">
+      <div class="form-group">
+        <label for="email">Email sau Username</label>
+        <input id="email" name="email" type="text" class="form-control"
+               placeholder="admin@veloapp.ro" required autofocus />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Parolă</label>
+        <input id="password" name="password" type="password" class="form-control"
+               placeholder="••••••••" required />
+      </div>
+
+      <button type="submit" class="btn btn-accent">Autentificare</button>
+    </form>
+
+    <p style="margin-top: 20px; font-size: var(--text-sm); color: var(--ink-secondary); text-align: center;">
+      Nu ai încă un cont?
+      <a th:href="@{/register}" style="color: var(--accent-pine); font-weight: 700;">Creează cont nou</a>
+    </p>
+  </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

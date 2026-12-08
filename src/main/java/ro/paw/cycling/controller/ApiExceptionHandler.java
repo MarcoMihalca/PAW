@@ -7,6 +7,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -14,10 +15,10 @@ import java.net.URI;
 import java.util.stream.Collectors;
 
 /**
- * Handler global pentru exceptiile aruncate in Controllere si Servicii.
+ * Handler global pentru exceptiile aruncate in Controllerele REST si Servicii.
  * Returneaza erorile in format standard ProblemDetail (RFC 7807), la fel ca ProblemDetailSecurityHandler.
  */
-@RestControllerAdvice
+@RestControllerAdvice(annotations = RestController.class)
 public class ApiExceptionHandler {
 
     @ExceptionHandler(AuthenticationException.class)

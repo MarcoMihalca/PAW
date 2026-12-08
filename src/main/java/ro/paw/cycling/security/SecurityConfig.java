@@ -4,6 +4,7 @@ import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -30,55 +31,83 @@ import java.nio.charset.StandardCharsets;
 public class SecurityConfig {
 
     /**
-     * Lantul de filtre de securitate pentru API (Stateless cu JWT).
-     * Imparte rutele pe 3 niveluri clare de acces:
-     * 1. PUBLIC (permitAll)
-     * 2. DOAR UTILIZATORI LOGATI (authenticated: USER sau ADMIN)
-     * 3. DOAR ADMIN (hasRole("ADMIN"))
+     * Lantul 1: Securitate pentru REST API (/api/**) - Stateless cu JWT.
      */
     @Bean
+    @Order(1)
     public SecurityFilterChain apiSecurityFilterChain(
             HttpSecurity http,
             JwtAuthenticationConverter jwtAuthenticationConverter,
             ProblemDetailSecurityHandler securityErrorHandler
     ) throws Exception {
         http
+                .securityMatcher("/api/**")
                 .authorizeHttpRequests(auth -> auth
-                        // 1. Rute PUBLICE (accesibile oricui, fara login)
-                        .requestMatchers("/error").permitAll()
-                        .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                        // 1. Rute PUBLICE API
                         .requestMatchers(HttpMethod.GET, "/api").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/register").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/features", "/api/features/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/challenges", "/api/challenges/*").permitAll()
 
-                        // 2. Rute pentru UTILIZATORI LOGATI (necesita token JWT valid - USER sau ADMIN)
+                        // 2. Rute pentru UTILIZATORI LOGATI (USER sau ADMIN)
                         .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/challenges/*/entries").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/challenges/*/entries").hasAnyRole("USER", "ADMIN")
 
-                        // 3. Rute exclusiv pentru ADMIN (necesita token JWT cu rolul ADMIN)
+                        // 3. Rute exclusiv pentru ADMIN
                         .requestMatchers("/api/users/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/challenges/**", "/api/features/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/challenges/**", "/api/features/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/challenges/**", "/api/features/**").hasRole("ADMIN")
 
-                        // Orice alta cerere neacoperita mai sus necesita rolul ADMIN
                         .anyRequest().hasRole("ADMIN")
                 )
                 .oauth2ResourceServer(rs -> rs
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
-                        .authenticationEntryPoint(securityErrorHandler) // 401 JSON ProblemDetail
-                        .accessDeniedHandler(securityErrorHandler)      // 403 JSON ProblemDetail
+                        .authenticationEntryPoint(securityErrorHandler)
+                        .accessDeniedHandler(securityErrorHandler)
                 )
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(securityErrorHandler)
                         .accessDeniedHandler(securityErrorHandler)
                 )
-                // API Stateless: identitatea sta in token-ul JWT, nu in sesiune pe server
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                // Fara cookie-uri de sesiune -> nu este necesar CSRF pe API-ul JWT
                 .csrf(csrf -> csrf.disable());
+
+        return http.build();
+    }
+
+    /**
+     * Lantul 2: Securitate pentru interfata Web Thymeleaf (Sesiune HTTP + Form Login + CSRF).
+     */
+    @Bean
+    @Order(2)
+    public SecurityFilterChain webSecurityFilterChain(HttpSecurity http) throws Exception {
+        http
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/css/**", "/favicon.svg", "/assets/**", "/error").permitAll()
+                        .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                        .requestMatchers("/", "/challenges", "/challenges/*", "/login", "/register").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/challenges/*/entries").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .anyRequest().authenticated()
+                )
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .loginProcessingUrl("/login")
+                        .usernameParameter("email")
+                        .passwordParameter("password")
+                        .defaultSuccessUrl("/", false)
+                        .failureUrl("/login?error")
+                        .permitAll()
+                )
+                .logout(logout -> logout
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/?logout")
+                        .invalidateHttpSession(true)
+                        .deleteCookies("JSESSIONID")
+                        .permitAll()
+                );
 
         return http.build();
     }
