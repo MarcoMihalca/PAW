@@ -11,8 +11,14 @@
   <div class="container">
     <div th:replace="~{fragments/layout :: alerts}"></div>
 
-    <div style="margin-bottom: 20px;">
+    <div style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
       <a th:href="@{/challenges}" class="btn btn-secondary">&larr; Înapoi la provocări</a>
+      <form sec:authorize="hasRole('ADMIN')"
+            class="inline-form"
+            th:action="@{/admin/challenges/{id}/delete(id=${challenge.id()})}"
+            method="post">
+        <button type="submit" class="btn btn-secondary" style="color: var(--danger-fg);">Șterge provocarea</button>
+      </form>
     </div>
 
     <div class="detail-grid">
@@ -127,7 +133,13 @@
           <a th:href="@{/login}" class="btn btn-accent" style="width: 100%; justify-content: center;">Autentificare</a>
         </div>
 
+        <div sec:authorize="isAuthenticated()" th:if="${challenge.status().name() != 'ACTIVE'}"
+             class="flash-banner flash-banner--error" style="margin: 0;">
+          Această provocare nu mai este activă (<span th:text="${challenge.status()}">EXPIRED</span>) și nu mai acceptă ture noi.
+        </div>
+
         <form sec:authorize="isAuthenticated()"
+              th:if="${challenge.status().name() == 'ACTIVE'}"
               th:action="@{/challenges/{id}/entries(id=${challenge.id()})}"
               th:object="${entryForm}"
               method="post"

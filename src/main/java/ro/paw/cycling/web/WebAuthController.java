@@ -49,7 +49,7 @@ public class WebAuthController {
         }
 
         try {
-            userService.registerUser(registerForm.toDto());
+            userService.registerUser(registerForm);
             redirectAttributes.addFlashAttribute(
                     "successMessage",
                     "Contul a fost creat cu succes! Te poți autentifica acum."

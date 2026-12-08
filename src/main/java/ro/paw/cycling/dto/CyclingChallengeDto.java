@@ -37,6 +37,12 @@ public record CyclingChallengeDto(
                 ? challenge.getCreatedBy().getFirstName() + " " + challenge.getCreatedBy().getLastName()
                 : null;
 
+        ChallengeStatus effectiveStatus = (challenge.getStatus() == ChallengeStatus.ACTIVE
+                && challenge.getExpiresAt() != null
+                && challenge.getExpiresAt().isBefore(LocalDateTime.now()))
+                ? ChallengeStatus.EXPIRED
+                : challenge.getStatus();
+
         return new CyclingChallengeDto(
                 challenge.getId(),
                 challenge.getTitle(),
@@ -49,7 +55,7 @@ public record CyclingChallengeDto(
                 challenge.getCurrentTotalKm(),
                 challenge.getParticipantsCount(),
                 challenge.getExpiresAt(),
-                challenge.getStatus(),
+                effectiveStatus,
                 creatorUsername,
                 creatorFullName,
                 challenge.getCreatedAt()

@@ -1,5 +1,6 @@
 package ro.paw.cycling.dto;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -10,6 +11,9 @@ public record LiveFeedEventDto(
         String title,
         String message,
         Long challengeId,
+        Long activeChallengesCount,
+        BigDecimal totalLoggedKm,
+        Integer totalParticipants,
         LocalDateTime timestamp
 ) {
 }

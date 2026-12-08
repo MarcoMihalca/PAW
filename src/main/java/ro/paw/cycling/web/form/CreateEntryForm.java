@@ -3,7 +3,6 @@ package ro.paw.cycling.web.form;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import ro.paw.cycling.dto.CreateEntryRequestDto;
 
 import java.math.BigDecimal;
 
@@ -27,8 +26,4 @@ public class CreateEntryForm {
 
     public String getComment() { return comment; }
     public void setComment(String comment) { this.comment = comment; }
-
-    public CreateEntryRequestDto toDto() {
-        return new CreateEntryRequestDto(loggedKm, avgSpeedKmh, comment);
-    }
 }

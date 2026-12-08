@@ -39,15 +39,15 @@
 
         <div class="metric-strip" style="margin-top: 16px;">
           <div class="metric-item">
-            <strong th:text="${activeChallengesCount}">0</strong>
+            <strong id="stat-active-challenges" th:text="${activeChallengesCount}">0</strong>
             <span>Active</span>
           </div>
           <div class="metric-item">
-            <strong th:text="${#numbers.formatDecimal(totalLoggedKm, 1, 1)} + ' km'">0.0 km</strong>
+            <strong id="stat-total-km" th:text="${#numbers.formatDecimal(totalLoggedKm, 1, 1)} + ' km'">0.0 km</strong>
             <span>Pedalați</span>
           </div>
           <div class="metric-item">
-            <strong th:text="${totalParticipants}">0</strong>
+            <strong id="stat-total-participants" th:text="${totalParticipants}">0</strong>
             <span>Participări</span>
           </div>
         </div>

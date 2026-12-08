@@ -3,7 +3,6 @@ package ro.paw.cycling.web.form;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import ro.paw.cycling.dto.RegisterRequestDto;
 
 public class RegisterForm {
 
@@ -39,14 +38,4 @@ public class RegisterForm {
 
     public String getLastName() { return lastName; }
     public void setLastName(String lastName) { this.lastName = lastName; }
-
-    public RegisterRequestDto toDto() {
-        return new RegisterRequestDto(
-                username,
-                email,
-                password != null ? password.toCharArray() : new char[0],
-                firstName,
-                lastName
-        );
-    }
 }

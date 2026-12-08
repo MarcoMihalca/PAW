@@ -8,8 +8,8 @@ import org.springframework.web.server.ResponseStatusException;
 import ro.paw.cycling.domain.entity.AppFeature;
 import ro.paw.cycling.domain.enums.FeatureCategory;
 import ro.paw.cycling.dto.AppFeatureDto;
-import ro.paw.cycling.dto.CreateFeatureRequestDto;
 import ro.paw.cycling.repository.AppFeatureRepository;
+import ro.paw.cycling.web.form.CreateFeatureForm;
 
 import java.util.List;
 
@@ -54,15 +54,15 @@ public class AppFeatureService {
      */
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
-    public AppFeatureDto createFeature(CreateFeatureRequestDto request) {
+    public AppFeatureDto createFeature(CreateFeatureForm request) {
         AppFeature feature = new AppFeature();
-        feature.setTitle(request.title().trim());
-        feature.setCategory(request.category());
-        feature.setDescription(request.description().trim());
-        feature.setIconName(request.iconName() != null ? request.iconName().trim() : "bike");
-        feature.setAppVersion(request.appVersion().trim());
-        feature.setIsHighlighted(Boolean.TRUE.equals(request.isHighlighted()));
-        feature.setDisplayOrder(request.displayOrder() != null ? request.displayOrder() : 0);
+        feature.setTitle(request.getTitle().trim());
+        feature.setCategory(request.getCategory());
+        feature.setDescription(request.getDescription().trim());
+        feature.setIconName(request.getIconName() != null ? request.getIconName().trim() : "bike");
+        feature.setAppVersion(request.getAppVersion().trim());
+        feature.setIsHighlighted(Boolean.TRUE.equals(request.getIsHighlighted()));
+        feature.setDisplayOrder(request.getDisplayOrder() != null ? request.getDisplayOrder() : 0);
 
         return AppFeatureDto.fromEntity(appFeatureRepository.save(feature));
     }

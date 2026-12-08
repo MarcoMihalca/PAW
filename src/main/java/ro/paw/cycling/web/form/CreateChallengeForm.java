@@ -6,7 +6,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.format.annotation.DateTimeFormat;
 import ro.paw.cycling.domain.enums.DifficultyLevel;
-import ro.paw.cycling.dto.CreateChallengeRequestDto;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -63,17 +62,4 @@ public class CreateChallengeForm {
 
     public LocalDateTime getExpiresAt() { return expiresAt; }
     public void setExpiresAt(LocalDateTime expiresAt) { this.expiresAt = expiresAt; }
-
-    public CreateChallengeRequestDto toDto() {
-        return new CreateChallengeRequestDto(
-                title,
-                description,
-                location,
-                difficulty,
-                routeDistanceKm,
-                elevationGainM,
-                targetTotalKm,
-                expiresAt
-        );
-    }
 }

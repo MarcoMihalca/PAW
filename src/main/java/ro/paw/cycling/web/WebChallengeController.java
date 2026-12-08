@@ -99,7 +99,7 @@ public class WebChallengeController {
         }
 
         try {
-            challengeService.addEntryToChallenge(id, entryForm.toDto());
+            challengeService.addEntryToChallenge(id, entryForm);
             redirectAttributes.addFlashAttribute("successMessage", "Tura a fost înregistrată cu succes!");
         } catch (ResponseStatusException ex) {
             redirectAttributes.addFlashAttribute("errorMessage",

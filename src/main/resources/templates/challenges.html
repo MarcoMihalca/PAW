@@ -106,7 +106,15 @@
                 th:text="'Expiră: ' + ${#temporals.format(challenge.expiresAt(), 'dd.MM.yyyy HH:mm')}"></span>
         </div>
 
-        <a th:href="@{/challenges/{id}(id=${challenge.id()})}" class="btn btn-accent">Detalii provocare</a>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <a th:href="@{/challenges/{id}(id=${challenge.id()})}" class="btn btn-accent" style="flex: 1;">Detalii provocare</a>
+          <form sec:authorize="hasRole('ADMIN')"
+                class="inline-form"
+                th:action="@{/admin/challenges/{id}/delete(id=${challenge.id()})}"
+                method="post">
+            <button type="submit" class="btn btn-secondary" style="color: var(--danger-fg);">Șterge</button>
+          </form>
+        </div>
       </article>
     </div>
   </div>

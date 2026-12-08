@@ -4,7 +4,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import ro.paw.cycling.dto.LiveFeedEventDto;
 
-import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -34,10 +33,13 @@ public class LiveFeedSseService {
                     "Conexiune SSE activă",
                     "Asculți evenimentele live din comunitatea VeloApp.",
                     null,
+                    null,
+                    null,
+                    null,
                     LocalDateTime.now()
             );
             emitter.send(SseEmitter.event().name("connected").data(welcome));
-        } catch (IOException ex) {
+        } catch (Exception ex) {
             emitters.remove(emitter);
         }
 
@@ -48,8 +50,7 @@ public class LiveFeedSseService {
         for (SseEmitter emitter : emitters) {
             try {
                 emitter.send(SseEmitter.event().name(eventName).data(payload));
-            } catch (IOException ex) {
-                emitter.complete();
+            } catch (Exception ex) {
                 emitters.remove(emitter);
             }
         }

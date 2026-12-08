@@ -3,7 +3,6 @@ package ro.paw.cycling.web.form;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import ro.paw.cycling.domain.enums.FeatureCategory;
-import ro.paw.cycling.dto.CreateFeatureRequestDto;
 
 public class CreateFeatureForm {
 
@@ -45,16 +44,4 @@ public class CreateFeatureForm {
 
     public Integer getDisplayOrder() { return displayOrder; }
     public void setDisplayOrder(Integer displayOrder) { this.displayOrder = displayOrder; }
-
-    public CreateFeatureRequestDto toDto() {
-        return new CreateFeatureRequestDto(
-                title,
-                category,
-                description,
-                iconName,
-                appVersion,
-                isHighlighted,
-                displayOrder
-        );
-    }
 }

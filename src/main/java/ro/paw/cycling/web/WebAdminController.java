@@ -59,7 +59,7 @@ public class WebAdminController {
         }
 
         try {
-            challengeService.createChallenge(challengeForm.toDto());
+            challengeService.createChallenge(challengeForm);
             redirectAttributes.addFlashAttribute("successMessage", "Provocarea de ciclism a fost creată!");
         } catch (ResponseStatusException ex) {
             redirectAttributes.addFlashAttribute("errorMessage",
@@ -94,7 +94,7 @@ public class WebAdminController {
         }
 
         try {
-            appFeatureService.createFeature(featureForm.toDto());
+            appFeatureService.createFeature(featureForm);
             redirectAttributes.addFlashAttribute("successMessage", "Funcționalitatea a fost adăugată!");
         } catch (ResponseStatusException ex) {
             redirectAttributes.addFlashAttribute("errorMessage",

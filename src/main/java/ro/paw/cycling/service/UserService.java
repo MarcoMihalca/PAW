@@ -8,11 +8,12 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import ro.paw.cycling.domain.entity.User;
 import ro.paw.cycling.domain.enums.UserRole;
-import ro.paw.cycling.dto.RegisterRequestDto;
 import ro.paw.cycling.dto.UserSummaryDto;
 import ro.paw.cycling.repository.UserRepository;
+import ro.paw.cycling.web.form.RegisterForm;
 
 import java.nio.CharBuffer;
+import java.util.Arrays;
 import java.util.List;
 
 @Service
@@ -64,10 +65,11 @@ public class UserService {
      * Foloseste CharBuffer peste char[] pentru a genera hash-ul BCrypt si curata char[] in finally.
      */
     @Transactional
-    public UserSummaryDto registerUser(RegisterRequestDto request) {
+    public UserSummaryDto registerUser(RegisterForm request) {
+        char[] rawPassword = request.getPassword() != null ? request.getPassword().toCharArray() : new char[0];
         try {
-            String normalizedEmail = request.email().trim().toLowerCase();
-            String normalizedUsername = request.username().trim();
+            String normalizedEmail = request.getEmail().trim().toLowerCase();
+            String normalizedUsername = request.getUsername().trim();
 
             if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
                 throw new ResponseStatusException(
@@ -82,22 +84,20 @@ public class UserService {
                 );
             }
 
-            // CharBuffer.wrap(char[]) permite trimiterea parolei catre PasswordEncoder fara a crea un String imutabil
-            String passwordHash = passwordEncoder.encode(CharBuffer.wrap(request.password()));
+            String passwordHash = passwordEncoder.encode(CharBuffer.wrap(rawPassword));
 
             User newUser = new User();
             newUser.setUsername(normalizedUsername);
             newUser.setEmail(normalizedEmail);
             newUser.setPasswordHash(passwordHash);
-            newUser.setFirstName(request.firstName().trim());
-            newUser.setLastName(request.lastName().trim());
+            newUser.setFirstName(request.getFirstName().trim());
+            newUser.setLastName(request.getLastName().trim());
             newUser.setRole(UserRole.USER);
 
             User savedUser = userRepository.save(newUser);
             return UserSummaryDto.fromEntity(savedUser);
         } finally {
-            // Suprascriem imediat caracterele parolei din memoria RAM cu '\0'
-            request.clearPassword();
+            Arrays.fill(rawPassword, '\0');
         }
     }
 }
