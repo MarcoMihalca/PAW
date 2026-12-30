@@ -2,10 +2,13 @@ spring:
   application:
     name: cycling-portal
 
+  config:
+    import: optional:file:.env[.properties]
+
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/cycling_db}
-    username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:postgres}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/${DB_NAME:cycling_db}}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -28,11 +31,5 @@ spring:
     locations: classpath:db/migration
 
 server:
-  port: 8080
-
-app:
-  jwt:
-    # Cheie secreta HMAC-SHA256 (minim 32 de octeti). In productie vine din variabila de mediu JWT_SECRET.
-    secret: ${JWT_SECRET:cheie-de-laborator-PAW-cycling-portal-schimbati-in-productie-2026}
-    expiration: ${JWT_EXPIRATION:PT1H}
+  port: ${PORT:8080}
 

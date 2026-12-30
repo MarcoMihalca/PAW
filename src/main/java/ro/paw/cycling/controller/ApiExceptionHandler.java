@@ -4,76 +4,59 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.AuthenticationException;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.net.URI;
-import java.util.stream.Collectors;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
- * Handler global pentru exceptiile aruncate in Controllere si Servicii.
- * Returneaza erorile in format standard ProblemDetail (RFC 7807), la fel ca ProblemDetailSecurityHandler.
+ * Handler global pentru erorile API REST în format standard RFC 7807 (ProblemDetail).
+ * Scoped strict pe pachetul ro.paw.cycling.controller ca să nu afecteze paginile Thymeleaf.
  */
-@RestControllerAdvice
+@RestControllerAdvice(basePackages = "ro.paw.cycling.controller")
 public class ApiExceptionHandler {
 
-    @ExceptionHandler(AuthenticationException.class)
-    public ProblemDetail handleAuthenticationException(
-            AuthenticationException ex,
-            HttpServletRequest request
-    ) {
-        ProblemDetail pd = ProblemDetail.forStatusAndDetail(
-                HttpStatus.UNAUTHORIZED,
-                "Email/username sau parola incorecta."
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                "Datele trimise nu sunt valide."
         );
-        pd.setTitle("Autentificare esuata (401)");
-        pd.setInstance(URI.create(request.getRequestURI()));
-        return pd;
-    }
+        problem.setTitle("Validation Failed");
+        problem.setInstance(URI.create(request.getRequestURI()));
 
-    @ExceptionHandler(AccessDeniedException.class)
-    public ProblemDetail handleAccessDeniedException(
-            AccessDeniedException ex,
-            HttpServletRequest request
-    ) {
-        ProblemDetail pd = ProblemDetail.forStatusAndDetail(
-                HttpStatus.FORBIDDEN,
-                "Contul dumneavoastra nu are permisiunea (rolul) necesara pentru aceasta operatie."
-        );
-        pd.setTitle("Acces interzis (403)");
-        pd.setInstance(URI.create(request.getRequestURI()));
-        return pd;
+        Map<String, String> fieldErrors = new LinkedHashMap<>();
+        for (FieldError error : ex.getBindingResult().getFieldErrors()) {
+            fieldErrors.putIfAbsent(error.getField(), error.getDefaultMessage());
+        }
+        problem.setProperty("errors", fieldErrors);
+        return problem;
     }
 
     @ExceptionHandler(ResponseStatusException.class)
-    public ProblemDetail handleResponseStatusException(
-            ResponseStatusException ex,
-            HttpServletRequest request
-    ) {
-        ProblemDetail pd = ProblemDetail.forStatusAndDetail(
+    public ProblemDetail handleResponseStatus(ResponseStatusException ex, HttpServletRequest request) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 ex.getStatusCode(),
-                ex.getReason() != null ? ex.getReason() : ex.getMessage()
+                ex.getReason() != null ? ex.getReason() : ex.getStatusCode().toString()
         );
-        pd.setTitle("Eroare la procesarea cererii (" + ex.getStatusCode().value() + ")");
-        pd.setInstance(URI.create(request.getRequestURI()));
-        return pd;
+        problem.setTitle(HttpStatus.valueOf(ex.getStatusCode().value()).getReasonPhrase());
+        problem.setInstance(URI.create(request.getRequestURI()));
+        return problem;
     }
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ProblemDetail handleValidationException(
-            MethodArgumentNotValidException ex,
-            HttpServletRequest request
-    ) {
-        String details = ex.getBindingResult().getFieldErrors().stream()
-                .map(err -> err.getField() + ": " + err.getDefaultMessage())
-                .collect(Collectors.joining("; "));
-
-        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, details);
-        pd.setTitle("Date de intrare invalide (400)");
-        pd.setInstance(URI.create(request.getRequestURI()));
-        return pd;
+    @ExceptionHandler(AccessDeniedException.class)
+    public ProblemDetail handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.FORBIDDEN,
+                "Nu ai permisiunile necesare pentru această operație."
+        );
+        problem.setTitle("Forbidden");
+        problem.setInstance(URI.create(request.getRequestURI()));
+        return problem;
     }
 }

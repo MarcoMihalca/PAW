@@ -1,0 +1,99 @@
+# 🚴 VeloApp — Portal Web & Comunitate de Ciclism
+
+[![Maven CI Tests](https://github.com/MarcoMihalca/PAW/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MarcoMihalca/PAW/actions/workflows/ci.yml)
+
+**VeloApp** este un portal web de prezentare și comunitate pentru cicliștii din România, realizat în cadrul disciplinei *Programarea Aplicațiilor Web (PAW)*. Aplicația prezintă capabilitățile aplicației mobile de ciclism și oferă un modul interactiv de provocări comunitare, unde utilizatorii își pot înregistra turele și pot urmări progresul în timp real.
+
+### Tehnologii folosite
+
+![Java 17](https://img.shields.io/badge/Java_17-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot_3.4-6DB33F?style=flat-square&logo=springboot&logoColor=white)
+![Spring Security](https://img.shields.io/badge/Spring_Security-6DB33F?style=flat-square&logo=springsecurity&logoColor=white)
+![Thymeleaf](https://img.shields.io/badge/Thymeleaf-005F0F?style=flat-square&logo=thymeleaf&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL_16-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![Flyway](https://img.shields.io/badge/Flyway-CC0200?style=flat-square&logo=flyway&logoColor=white)
+![Swagger / OpenAPI](https://img.shields.io/badge/Swagger_UI-85EA2D?style=flat-square&logo=swagger&logoColor=black)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
+![JUnit 5](https://img.shields.io/badge/JUnit_5-25A162?style=flat-square&logo=junit5&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
+
+---
+
+## ✨ Funcționalități principale
+
+- **Prezentare aplicație mobilă** — catalog de funcționalități filtrabile pe categorii (`NAVIGATION`, `TELEMETRY`, `COMMUNITY`, `SAFETY`).
+- **Provocări de ciclism** — căutare și filtrare după dificultate și status (`ACTIVE` / `EXPIRED`), bare de progres comunitar și termen limită.
+- **Înregistrare ture** — utilizatorii autentificați adaugă kilometri, viteză medie și comentarii la provocările active.
+- **Notificări în timp real (SSE)** — feed live pe pagina principală care actualizează instant statisticile comunității fără reîncărcarea paginii.
+- **Panou de administrare** — gestionare provocări, funcționalități și utilizatori, accesibil doar pentru `ADMIN`.
+- **API REST & Swagger UI** — endpoint-uri JSON cu DTO-uri (`/api/features`, `/api/challenges`, `/api/users`), erori standard `ProblemDetail` și documentație interactivă la `/swagger-ui.html`.
+
+---
+
+## 📸 Capturi de ecran
+
+### Pagina principală & Feed live SSE
+![Pagina principală VeloApp](docs/screenshots/home.png)
+
+### Lista provocărilor de ciclism
+![Lista provocărilor](docs/screenshots/challenges.png)
+
+### Detalii provocare & Înregistrare ture
+![Detalii provocare](docs/screenshots/challenge-detail.png)
+
+### Panou de administrare (ADMIN)
+![Panou Admin](docs/screenshots/admin.png)
+
+---
+
+## 🚀 Cum pornești aplicația local
+
+### Varianta 1 — Complet cu Docker Compose (recomandat)
+Ai nevoie doar de **Docker Desktop**:
+
+```bash
+# 1. Creează fișierul .env pornind de la șablon (și alege parola DB)
+cp .env.example .env
+
+# 2. Pornește baza de date PostgreSQL + backend-ul Spring Boot + frontend-ul Thymeleaf
+docker compose up --build
+```
+
+### Varianta 2 — Dezvoltare locală cu Maven
+Ai nevoie de **Docker Desktop**, **Java 17** și **Maven**:
+
+```bash
+# 1. Creează .env din .env.example și pornește doar PostgreSQL
+cp .env.example .env
+docker compose up -d postgres
+
+# 2. Rulează testele automate (6 unitare + 2 de integrare)
+mvn test
+
+# 3. Pornește aplicația (migrațiile Flyway V1–V6 rulează automat)
+mvn spring-boot:run
+```
+
+După pornire, aplicația este disponibilă la:
+- **Portal Web:** http://localhost:8080
+- **Swagger UI (API REST):** http://localhost:8080/swagger-ui.html
+
+---
+
+## 🔐 Conturi de test
+
+Conturile sunt create automat la prima pornire prin migrațiile Flyway (parole criptate cu BCrypt):
+
+| Rol | Email | Username | Parolă |
+| :--- | :--- | :--- | :--- |
+| `ADMIN` | `marco.admin@veloapp.ro` | `admin_marco` | `admin1234` |
+| `USER` | `alex.ionescu@veloapp.ro` | `alex_rider` | `client1234` |
+| `USER` | `elena.radulescu@veloapp.ro` | `elena_mtb` | `client1234` |
+
+---
+
+## 📄 Documentație
+
+Documentația tehnică completă și prezentarea se găsesc în folderul [`docs/`](docs/):
+- [`docs/documentatie_veloapp.pdf`](docs/documentatie_veloapp.pdf)
+- [`docs/prezentare_veloapp.pptx`](docs/prezentare_veloapp.pptx)

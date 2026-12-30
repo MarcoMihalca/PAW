@@ -9,8 +9,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Configuratie OpenAPI / Swagger UI (conform Laboratorului 4, Partea 5.4).
- * Adauga butonul "Authorize" in Swagger UI pentru autentificarea cu token JWT (Bearer).
+ * Configurație OpenAPI 3 / Swagger UI (/swagger-ui.html).
+ * Permite testarea endpoint-urilor REST fie prin sesiunea web activă (/login),
+ * fie prin butonul "Authorize" (HTTP Basic cu email și parolă).
  */
 @Configuration
 public class OpenApiConfig {
@@ -19,15 +20,14 @@ public class OpenApiConfig {
     public OpenAPI cyclingPortalOpenAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Cycling Mobile App - Presentation & Community Portal API")
+                        .title("VeloApp — Cycling Portal REST API")
                         .version("1.0.0")
-                        .description("API REST securizat cu JWT (USER / ADMIN) pentru aplicatia mobila de ciclism."))
+                        .description("API REST cu DTO-uri imutabile pentru funcționalități, provocări de ciclism, ture și utilizatori."))
                 .components(new Components()
-                        .addSecuritySchemes("bearer", new SecurityScheme()
+                        .addSecuritySchemes("basicAuth", new SecurityScheme()
                                 .type(SecurityScheme.Type.HTTP)
-                                .scheme("bearer")
-                                .bearerFormat("JWT")
-                                .description("Lipiti aici token-ul JWT (accessToken) obtinut la POST /api/auth/login")))
-                .addSecurityItem(new SecurityRequirement().addList("bearer"));
+                                .scheme("basic")
+                                .description("Autentificare cu email/username și parolă (ex: marco.admin@veloapp.ro / admin1234)")))
+                .addSecurityItem(new SecurityRequirement().addList("basicAuth"));
     }
 }

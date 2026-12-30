@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ro"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Provocări de Ciclism')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar(${activePage})}"></header>
+
+<main id="main-content" class="page-section">
+  <div class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="section-heading">
+      <div>
+        <h1>Provocări de Ciclism</h1>
+        <p style="color: var(--ink-secondary); font-size: var(--text-sm);">
+          Caută și filtrează traseele comunității VeloApp.
+        </p>
+      </div>
+      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="btn btn-accent">+ Adaugă provocare (Admin)</a>
+    </div>
+
+    <form class="filter-bar" th:action="@{/challenges}" method="get">
+      <input type="hidden" name="page" value="0" />
+
+      <div class="form-group">
+        <label for="search">Căutare (titlu / locație)</label>
+        <input id="search" name="search" type="text" class="form-control"
+               placeholder="Ex: Transfăgărășan, Brașov..." th:value="${search}" />
+      </div>
+
+      <div class="form-group">
+        <label for="difficulty">Dificultate</label>
+        <select id="difficulty" name="difficulty" class="form-control">
+          <option value="">Toate</option>
+          <option th:each="diff : ${difficulties}"
+                  th:value="${diff}"
+                  th:text="${diff}"
+                  th:selected="${selectedDifficulty == diff}">
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="status">Status</label>
+        <select id="status" name="status" class="form-control">
+          <option value="">Toate</option>
+          <option th:each="st : ${statuses}"
+                  th:value="${st}"
+                  th:text="${st}"
+                  th:selected="${selectedStatus == st}">
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="sort">Sortare</label>
+        <select id="sort" name="sort" class="form-control">
+          <option value="expiresAsc" th:selected="${selectedSort == 'expiresAsc'}">Expirare (cel mai curând)</option>
+          <option value="expiresDesc" th:selected="${selectedSort == 'expiresDesc'}">Expirare (cel mai târziu)</option>
+          <option value="kmDesc" th:selected="${selectedSort == 'kmDesc'}">KM pedalați (descrescător)</option>
+          <option value="distanceDesc" th:selected="${selectedSort == 'distanceDesc'}">Distanță traseu (descrescător)</option>
+          <option value="titleAsc" th:selected="${selectedSort == 'titleAsc'}">Titlu (A–Z)</option>
+        </select>
+      </div>
+
+      <div class="form-group filter-group--compact">
+        <label for="size">Pe pagină</label>
+        <select id="size" name="size" class="form-control">
+          <option value="3" th:selected="${pageSize == 3}">3</option>
+          <option value="6" th:selected="${pageSize == 6}">6</option>
+          <option value="12" th:selected="${pageSize == 12}">12</option>
+        </select>
+      </div>
+
+      <div class="filter-actions">
+        <button type="submit" class="btn btn-accent">Aplică</button>
+        <a th:href="@{/challenges}" class="btn btn-secondary">Resetează</a>
+      </div>
+    </form>
+
+    <div class="results-meta" th:if="${totalElements > 0}">
+      <span th:text="'Afișate ' + ${#lists.size(challenges)} + ' din ' + ${totalElements} + ' provocări'"></span>
+      <span th:if="${totalPages > 1}" th:text="'Pagina ' + (${currentPage} + 1) + ' din ' + ${totalPages}"></span>
+    </div>
+
+    <div th:if="${#lists.isEmpty(challenges)}" class="card-surface">
+      <h3>Nicio provocare găsită</h3>
+      <p style="color: var(--ink-secondary); font-size: var(--text-sm);">
+        Încearcă să modifici filtrele de căutare.
+      </p>
+    </div>
+
+    <div class="cards-grid" th:unless="${#lists.isEmpty(challenges)}">
+      <article class="card-surface" th:each="challenge : ${challenges}">
+        <div class="badge-row">
+          <span class="pill-badge"
+                th:classappend="' pill-badge--' + ${#strings.toLowerCase(challenge.difficulty().name())}"
+                th:text="${challenge.difficulty()}">MEDIUM</span>
+          <span class="pill-badge"
+                th:classappend="' pill-badge--' + ${#strings.toLowerCase(challenge.status().name())}"
+                th:text="${challenge.status()}">ACTIVE</span>
+        </div>
+
+        <h3 th:text="${challenge.title()}">Titlu provocare</h3>
+        <p style="color: var(--ink-secondary); font-size: var(--text-sm);" th:text="${challenge.description()}">
+          Descriere provocare.
+        </p>
+
+        <div style="font-size: var(--text-xs); color: var(--ink-secondary); font-family: var(--font-mono);">
+          Locație: <strong th:text="${challenge.location()}">Carpați</strong>
+        </div>
+
+        <div class="metric-strip">
+          <div class="metric-item">
+            <strong th:text="${challenge.routeDistanceKm()} + ' km'">0 km</strong>
+            <span>Traseu</span>
+          </div>
+          <div class="metric-item">
+            <strong th:text="${challenge.elevationGainM()} + ' m'">0 m</strong>
+            <span>Elevație</span>
+          </div>
+          <div class="metric-item">
+            <strong th:text="${challenge.currentTotalKm()} + '/' + ${challenge.targetTotalKm()}">0/100</strong>
+            <span>KM Total</span>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: var(--text-xs); color: var(--ink-secondary);">
+          <span th:text="${challenge.participantsCount()} + ' participări'">0 participări</span>
+          <span th:if="${challenge.expiresAt() != null}"
+                th:text="'Expiră: ' + ${#temporals.format(challenge.expiresAt(), 'dd.MM.yyyy HH:mm')}"></span>
+        </div>
+
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <a th:href="@{/challenges/{id}(id=${challenge.id()})}" class="btn btn-accent" style="flex: 1;">Detalii provocare</a>
+          <form sec:authorize="hasRole('ADMIN')"
+                class="inline-form"
+                th:action="@{/admin/challenges/{id}/delete(id=${challenge.id()})}"
+                method="post">
+            <button type="submit" class="btn btn-secondary" style="color: var(--danger-fg);">Șterge</button>
+          </form>
+        </div>
+      </article>
+    </div>
+
+    <nav class="pagination-bar" aria-label="Paginare provocări" th:if="${totalPages > 1}">
+      <a class="pagination-btn"
+         th:if="${challengesPage.hasPrevious()}"
+         th:href="@{/challenges(page=${currentPage - 1}, size=${pageSize}, search=${search}, difficulty=${selectedDifficulty}, status=${selectedStatus}, sort=${selectedSort})}">
+        &larr; Înapoi
+      </a>
+      <span class="pagination-btn pagination-btn--disabled" th:unless="${challengesPage.hasPrevious()}">&larr; Înapoi</span>
+
+      <a class="pagination-btn"
+         th:each="p : ${#numbers.sequence(0, totalPages - 1)}"
+         th:classappend="${p == currentPage} ? ' pagination-btn--active'"
+         th:text="${p + 1}"
+         th:href="@{/challenges(page=${p}, size=${pageSize}, search=${search}, difficulty=${selectedDifficulty}, status=${selectedStatus}, sort=${selectedSort})}">
+        1
+      </a>
+
+      <a class="pagination-btn"
+         th:if="${challengesPage.hasNext()}"
+         th:href="@{/challenges(page=${currentPage + 1}, size=${pageSize}, search=${search}, difficulty=${selectedDifficulty}, status=${selectedStatus}, sort=${selectedSort})}">
+        Înainte &rarr;
+      </a>
+      <span class="pagination-btn pagination-btn--disabled" th:unless="${challengesPage.hasNext()}">Înainte &rarr;</span>
+    </nav>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,378 @@
+\documentclass[11pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper, margin=2.3cm, headheight=14pt]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{graphicx}
+\usepackage{combelow}
+\usepackage{hyperref}
+
+\graphicspath{{docs/}{./}}
+
+% Mapare diacritice romanesti (s/t cu virgula) pentru pdflatex
+\DeclareUnicodeCharacter{0218}{\cb{S}}
+\DeclareUnicodeCharacter{0219}{\cb{s}}
+\DeclareUnicodeCharacter{021A}{\cb{T}}
+\DeclareUnicodeCharacter{021B}{\cb{t}}
+
+% Paleta VeloApp (DESIGN.md)
+\definecolor{pine}{HTML}{1B4332}
+\definecolor{orange}{HTML}{E85D04}
+\definecolor{teal}{HTML}{0D9488}
+\definecolor{tarmac}{HTML}{121417}
+\definecolor{slate}{HTML}{525866}
+\definecolor{stone}{HTML}{F5F3EE}
+\definecolor{codebg}{HTML}{F7F6F2}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=pine,
+    urlcolor=orange,
+    citecolor=pine,
+    pdftitle={Documentatie Tehnica — VeloApp Cycling Portal (PAW)},
+    pdfauthor={Marco Mihalca},
+    pdfencoding=auto
+}
+
+% Stilizare compacta capitole (fiecare capitol incepe automat pe pagina noua)
+\titleformat{\chapter}[display]
+  {\normalfont\sffamily\bfseries\color{pine}}
+  {\small\MakeUppercase{Capitolul \thechapter}}
+  {2pt}
+  {\LARGE}
+  [\vspace{2pt}{\color{orange}\titlerule[1.2pt]}]
+\titlespacing*{\chapter}{0pt}{-20pt}{14pt}
+
+\titleformat{\section}
+  {\normalfont\sffamily\large\bfseries\color{tarmac}}
+  {\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{12pt}{4pt}
+
+\titleformat{\subsection}
+  {\normalfont\sffamily\normalsize\bfseries\color{pine}}
+  {\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+
+% Header & Footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{slate} VeloApp (PAW)}
+\fancyhead[R]{\sffamily\footnotesize\color{slate}\nouppercase{\leftmark}}
+\fancyfoot[C]{\sffamily\footnotesize\color{slate}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\sffamily\footnotesize\color{slate}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+\lstset{
+    basicstyle=\ttfamily\footnotesize\color{tarmac},
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{pine!30},
+    breaklines=true,
+    columns=fullflexible,
+    xleftmargin=6pt,
+    xrightmargin=6pt,
+    aboveskip=6pt,
+    belowskip=6pt
+}
+
+\setlist[itemize]{nosep, leftmargin=1.4em, itemsep=2pt}
+\setlist[enumerate]{nosep, leftmargin=1.6em, itemsep=2pt}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+
+\renewcommand{\contentsname}{Cuprins}
+\renewcommand{\chaptername}{Capitolul}
+
+\begin{document}
+
+% ==================== PAGINA DE TITLU ====================
+\begin{titlepage}
+    \centering
+    \vspace*{1.2cm}
+    {\sffamily\small\color{slate}\MakeUppercase{Programarea Aplicațiilor Web (PAW) — Anul IV}\par}
+    \vspace{1.5cm}
+
+    {\color{pine}\rule{\linewidth}{2pt}}\par
+    \vspace{0.7cm}
+    {\sffamily\Huge\bfseries\color{tarmac} VeloApp\par}
+    \vspace{0.35cm}
+    {\sffamily\Large\color{pine} Portal Web de Prezentare și Comunitate pentru Ciclism\par}
+    \vspace{0.5cm}
+    {\sffamily\normalsize\color{orange}\texttt{cycling-portal} \textbullet\ Spring Boot 3.4 \textbullet\ Thymeleaf \textbullet\ PostgreSQL \textbullet\ SSE\par}
+    \vspace{0.7cm}
+    {\color{pine}\rule{\linewidth}{2pt}}\par
+
+    \vspace{2.2cm}
+    \begin{tabular}{rl}
+        \sffamily\bfseries\color{slate} Disciplină: & \sffamily Programarea Aplicațiilor Web (PAW) \\[4pt]
+        \sffamily\bfseries\color{slate} Tehnologii: & \sffamily Java 17, Spring Boot 3.4.2, Spring Security 6, Flyway, PostgreSQL 16 \\[4pt]
+        \sffamily\bfseries\color{slate} Arhitectură: & \sffamily MVC Server-Side Rendering (Thymeleaf) + Live Feed SSE \\[4pt]
+        \sffamily\bfseries\color{slate} Autor: & \sffamily Marco Mihalca \\
+    \end{tabular}
+
+    \vfill
+    {\sffamily\small\color{slate} Documentație Tehnică \textbullet\ 2026\par}
+\end{titlepage}
+
+% ==================== CUPRINS ====================
+\pagenumbering{gobble}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+% ==================== CAPITOLUL 1 ====================
+\chapter{Introducere și Scopul Aplicației}
+
+\textbf{VeloApp} (\texttt{cycling-portal}) este o aplicație web realizată în cadrul disciplinei \emph{Programarea Aplicațiilor Web (PAW)}, care servește drept portal oficial de prezentare și comunitate pentru o aplicație mobilă de ciclism din România.
+
+Platforma îmbină prezentarea capabilităților aplicației mobile (navigație GPS offline, telemetrie BLE/ANT+, provocări comunitare și detectare automată a accidentelor) cu un modul interactiv de provocări de ciclism unde utilizatorii autentificați își pot înregistra turele și pot urmări progresul comunității în timp real.
+
+\section{Rolurile Utilizatorilor}
+\begin{itemize}
+    \item \textbf{Vizitator (\texttt{ROLE\_ANONYMOUS}):} accesează pagina principală (\texttt{/}), filtrează funcționalitățile aplicației mobile pe categorii, explorează lista de provocări (\texttt{/challenges}) cu căutare și filtrare după dificultate/status și primește notificări live prin SSE.
+    \item \textbf{Ciclist înregistrat (\texttt{ROLE\_USER}):} se înregistrează (\texttt{/register}) sau se autentifică (\texttt{/login}), vizualizează turele înregistrate de comunitate în pagina de detalii a unei provocări (\texttt{/challenges/\{id\}}) și adaugă kilometri parcurși (\texttt{POST /challenges/\{id\}/entries}) la provocările active.
+    \item \textbf{Administrator (\texttt{ROLE\_ADMIN}):} accesează panoul de administrare (\texttt{/admin}), gestionează catalogul de funcționalități ale aplicației mobile (creare/ștergere), creează sau șterge provocări de ciclism și consultă registrul complet de utilizatori.
+\end{itemize}
+
+\section{Stiva Tehnologică}
+\begin{table}[h!]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Nivel} & \textbf{Tehnologie} & \textbf{Rol în proiect} \\
+\midrule
+Backend & Java 17, Spring Boot 3.4.2 & Framework principal, configurare și DI \\
+Web / UI & Spring MVC, Thymeleaf & Randare server-side, fragmente și integrare Security \\
+Timp real & Server-Sent Events (SSE) & Flux live de notificări server $\rightarrow$ browser (\texttt{/sse/feed}) \\
+Securitate & Spring Security 6, BCrypt & Sesiuni HTTP (\texttt{JSESSIONID}), CSRF, RBAC \\
+Persistență & Spring Data JPA, Hibernate & Acces la date ORM și validare schemă (\texttt{validate}) \\
+Bază de date & PostgreSQL 16, Flyway & Stocare relațională și versionare SQL (\texttt{V1}--\texttt{V6}) \\
+Infrastructură & Docker Compose, Maven & Containerizare PostgreSQL și build automatizat \\
+Testare & JUnit 5, Mockito & Teste unitare izolate pentru logica de business \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==================== CAPITOLUL 2 ====================
+\chapter{Arhitectura Aplicației}
+
+Aplicația respectă o \textbf{arhitectură stratificată (Layered MVC)}, cu separare clară a responsabilităților între prezentare, logică de business, securitate și acces la date.
+
+\section{Structura Pachetelor}
+\begin{itemize}[before=\raggedright]
+    \item \texttt{ro.paw.cycling.web} și \texttt{web.form}: controllere MVC Thymeleaf (\texttt{HomeController}, \texttt{WebChallengeController}, \texttt{WebAuthController}, \texttt{WebAdminController}) și clase de tip formular cu validare Jakarta (\texttt{@Valid}).
+    \item \texttt{ro.paw.cycling.controller}: endpoint-ul HTTP de streaming \texttt{LiveFeedSseController} (\texttt{GET /sse/feed}).
+    \item \texttt{ro.paw.cycling.service}: logica de business și tranzacționalitatea (\texttt{CyclingChallengeService}, \texttt{AppFeatureService}, \texttt{UserService}, \texttt{CommunityStatsService}, \texttt{LiveFeedSseService}).
+    \item \texttt{ro.paw.cycling.repository}: interfețe Spring Data JPA pentru interogări declarative și derivate.
+    \item \texttt{ro.paw.cycling.domain}: entități JPA (\texttt{User}, \texttt{AppFeature}, \texttt{CyclingChallenge}, \texttt{ChallengeEntry}) și enumerări (\texttt{UserRole}, \texttt{DifficultyLevel}, \texttt{ChallengeStatus}, \texttt{FeatureCategory}).
+    \item \texttt{ro.paw.cycling.dto}: \texttt{record}-uri Java imutabile (\texttt{UserSummaryDto}, \texttt{AppFeatureDto}, \texttt{CyclingChallengeDto}, \texttt{ChallengeEntryDto}, \texttt{CommunityStatsDto}, \texttt{LiveFeedEventDto}).
+    \item \texttt{ro.paw.cycling.security}: configurarea Spring Security (\texttt{SecurityConfig}), \texttt{CustomUserDetailsService} și abstracția \texttt{CurrentUserProvider}.
+\end{itemize}
+
+\section{Principii de Proiectare Aplicate}
+\begin{enumerate}
+    \item \textbf{Constructor-based Dependency Injection:} toate dependențele din controllere și servicii sunt declarate \texttt{private final} și injectate prin constructor, garantând imutabilitatea și testabilitatea fără context Spring complet.
+    \item \textbf{Decuplare prin DTO-uri imutabile (\texttt{record}):} entitățile JPA nu sunt expuse niciodată direct către view-uri sau JSON. Astfel, câmpuri sensibile precum \texttt{passwordHash} sunt complet ascunse, iar \texttt{spring.jpa.open-in-view: false} previne erorile de tip \texttt{LazyInitializationException}.
+    \item \textbf{Single Responsibility Principle (SRP):} calculul statisticilor agregate ale comunității a fost extras în \texttt{CommunityStatsService}, publicarea evenimentelor live este decuplată prin interfața \texttt{LiveFeedPublisher}, iar accesul la utilizatorul autentificat este abstractizat prin \texttt{CurrentUserProvider}.
+    \item \textbf{Injectarea \texttt{java.time.Clock}:} definirea unui bean \texttt{Clock} în \texttt{CyclingPortalApplication} permite determinarea deterministă a expirării provocărilor (\texttt{isActiveAt(now)}) atât în producție, cât și în testele unitare.
+\end{enumerate}
+
+% ==================== CAPITOLUL 3 ====================
+\chapter{Baza de Date și Migrațiile Flyway}
+
+Persistența este asigurată de \textbf{PostgreSQL 16} (rulat prin \texttt{docker-compose.yml}, baza de date \texttt{cycling\_db}), iar schema este gestionată exclusiv prin migrații SQL versionate cu \textbf{Flyway}.
+
+\section{Modelul Relațional}
+Baza de date conține patru tabele relaționate prin chei străine și optimizate cu indecși pe coloanele de filtrare și căutare:
+
+\begin{table}[h!]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Tabelă} & \textbf{Chei / Constrângeri} & \textbf{Descriere și coloane cheie} \\
+\midrule
+\texttt{users} & \texttt{PK: id}, \texttt{UNIQUE(username)}, \texttt{UNIQUE(email)} & Conturile utilizatorilor: \texttt{password\_hash} (BCrypt), \texttt{first\_name}, \texttt{last\_name}, \texttt{role} (\texttt{USER}/\texttt{ADMIN}), \texttt{created\_at}. \\
+\texttt{app\_features} & \texttt{PK: id}, \texttt{idx\_app\_features\_category} & Catalogul funcționalităților mobile: \texttt{title}, \texttt{category}, \texttt{app\_version}, \texttt{is\_highlighted}, \texttt{display\_order}, \texttt{created\_at}. \\
+\texttt{cycling\_challenges} & \texttt{PK: id}, \texttt{FK(created\_by) RESTRICT} & Provocări de ciclism: \texttt{difficulty}, \texttt{route\_distance\_km}, \texttt{elevation\_gain\_m}, \texttt{target\_total\_km}, \texttt{current\_total\_km}, \texttt{participants\_count}, \texttt{expires\_at}, \texttt{status}, \texttt{created\_at}. \\
+\texttt{challenge\_entries} & \texttt{PK: id}, \texttt{FK(challenge\_id, user\_id) CASCADE} & Turele raportate de cicliști: \texttt{logged\_km}, \texttt{avg\_speed\_kmh}, \texttt{comment}, \texttt{created\_at}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Indecși suplimentari:} \texttt{idx\_users\_username}, \texttt{idx\_users\_email}, \texttt{idx\_challenges\_status}, \texttt{idx\_challenges\_difficulty}, \texttt{idx\_challenges\_location}, \texttt{idx\_entries\_challenge\_id} și \texttt{idx\_entries\_user\_id}.
+
+\section{Migrațiile Flyway și Strategia \texttt{ddl-auto: validate}}
+În \texttt{src/main/resources/db/migration/} sunt definite 6 scripturi executate automat la pornire:
+\begin{itemize}
+    \item \texttt{V1}--\texttt{V4}: crearea tabelelor \texttt{users}, \texttt{app\_features}, \texttt{cycling\_challenges} și \texttt{challenge\_entries}, împreună cu constrângerile și indecșii dedicați.
+    \item \texttt{V5\_\_seed\_initial\_data.sql}: populare inițială cu 3 utilizatori, 4 funcționalități mobile, 4 provocări (Transfăgărășan, Snagov, Poiana Brașov, Cazanele Dunării) și 6 ture de exemplu.
+    \item \texttt{V6\_\_update\_users\_bcrypt\_passwords.sql}: actualizarea hash-urilor BCrypt reale cu prefixul \texttt{\{bcrypt\}} compatibil cu \texttt{DelegatingPasswordEncoder}.
+\end{itemize}
+
+\textbf{Separarea responsabilităților:} Flyway menține istoricul în \texttt{flyway\_schema\_history} (cu \emph{checksum} pentru integritate), asigurând reproductibilitate 100\% automată pe orice stație. În \texttt{application.yml}, Hibernate este configurat cu \texttt{ddl-auto: validate} (în loc de \texttt{update}), astfel încât la startup validează concordanța exactă între entitățile Java și schema SQL reală fără a altera vreodată tabelele automat.
+
+% ==================== CAPITOLUL 4 ====================
+\chapter{Securitate, Autentificare și Autorizare}
+
+Securitatea aplicației este implementată cu \textbf{Spring Security 6} folosind modelul \textbf{Web Session (Stateful)}, adecvat aplicațiilor randate pe server cu Thymeleaf.
+
+\section{Mecanisme de Securitate}
+\begin{itemize}[before=\raggedright]
+    \item \textbf{Autentificare prin formular și sesiune HTTP:} formularul \texttt{/login} (cu parametrii \texttt{email} și \texttt{password}) validează credențialele prin \texttt{CustomUserDetailsService} și emite cookie-ul de sesiune \texttt{JSESSIONID}. La \texttt{/logout}, sesiunea este invalidată și cookie-ul șters.
+    \item \textbf{Protecție CSRF integrată:} activă automat pe toate cererile de modificare (\texttt{POST}), Thymeleaf injectând token-ul CSRF în toate formularele \texttt{th:action}.
+    \item \textbf{Criptare BCrypt și protecție în RAM:} parolele sunt stocate exclusiv ca hash BCrypt. \texttt{RegisterForm} primește parola ca \texttt{String} (legare Spring MVC), iar \texttt{UserService.registerUser} o copiază într-un \texttt{char[]} (înfășurat în \texttt{CharBuffer}) și suprascrie tabloul cu \texttt{'\textbackslash 0'} în blocul \texttt{finally}.
+    \item \textbf{Dubla linie de apărare:} autorizarea este aplicată atât la nivelul filtrului HTTP în \texttt{SecurityConfig} (\texttt{requestMatchers}), cât și la nivel de metodă în stratul \texttt{@Service} prin \texttt{@PreAuthorize("hasRole('ADMIN')")} și \texttt{@PreAuthorize("hasAnyRole('USER', 'ADMIN')")}.
+\end{itemize}
+
+\section{Matricea de Autorizare}
+\begin{table}[h!]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}X c c c}
+\toprule
+\textbf{Rută HTTP} & \textbf{Operație} & \textbf{Anonim} & \textbf{USER} & \textbf{ADMIN} \\
+\midrule
+\texttt{GET /, /challenges, /challenges/\{id\}} & Pagină principală, listă și detalii provocări (lista de ture necesită autentificare) & Permis & Permis & Permis \\
+\texttt{GET /sse/feed} & Abonare flux live Server-Sent Events & Permis & Permis & Permis \\
+\texttt{GET/POST /login, /register} & Autentificare și creare cont (\texttt{USER}) & Permis & Permis & Permis \\
+\texttt{POST /logout} & Invalidare sesiune HTTP și ștergere \texttt{JSESSIONID} & Permis & Permis & Permis \\
+\texttt{POST /challenges/\{id\}/entries} & Înregistrare tură / kilometri noi & Redirect & Permis & Permis \\
+\texttt{/admin/**} (toate metodele) & Panou administrare (CRUD provocări, features, useri) & Redirect & 403 & Permis \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Notă:} \texttt{GET /challenges/\{id\}} este public, însă încărcarea turelor (\texttt{getEntriesForChallenge}) impune \texttt{@PreAuthorize("isAuthenticated()")}. Rutele efective de administrare sunt \texttt{GET /admin}, \texttt{POST /admin/challenges}, \texttt{POST /admin/challenges/\{id\}/delete}, \texttt{POST /admin/features} și \texttt{POST /admin/features/\{id\}/delete}.
+
+\textbf{Conturi de test preconfigurate (V5 + V6):} \texttt{marco.admin@veloapp.ro} / \texttt{admin1234} (\texttt{ADMIN}), respectiv \texttt{alex.ionescu@veloapp.ro} și \texttt{elena.radulescu@veloapp.ro} / \texttt{client1234} (\texttt{USER}).
+
+% ==================== CAPITOLUL 5 ====================
+\chapter{Funcționalități în Timp Real (SSE) și Interfața Web}
+
+\section{Notificări Live prin Server-Sent Events (SSE)}
+Pentru sincronizarea instantanee a activității din comunitate fără polling repetitiv, aplicația implementează un flux \textbf{Server-Sent Events} peste HTTP standard (\texttt{Content-Type: text/event-stream}):
+\begin{itemize}[before=\raggedright]
+    \item \textbf{Endpoint:} \texttt{LiveFeedSseController} expune \texttt{GET /sse/feed}, returnând un \texttt{SseEmitter} cu timeout nelimitat (\texttt{0L}).
+    \item \textbf{Management concurent:} \texttt{LiveFeedSseService} (care implementează \texttt{LiveFeedPublisher}) menține conexiunile active într-un \texttt{CopyOnWriteArrayList<SseEmitter>} și curăță automat clienții deconectați prin callback-urile \texttt{onCompletion}, \texttt{onTimeout} și \texttt{onError}.
+    \item \textbf{Evenimente transmise (\texttt{LiveFeedEventDto}):} \texttt{connected} trimite la abonare un mesaj de bun venit cu statistici \texttt{null}; evenimentele \texttt{entry-added}, \texttt{challenge-created} și \texttt{challenge-deleted} includ statisticile agregate actualizate (provocări active, km totali, ture).
+\end{itemize}
+
+\section{Interfața Web (Thymeleaf) și Identitatea Vizuală}
+Interfața este construită cu șabloane Thymeleaf reutilizând un layout comun (\texttt{fragments/layout.html}) și integrarea \texttt{thymeleaf-extras-springsecurity6} pentru afișarea condiționată a elementelor în funcție de rol:
+\begin{itemize}[before=\raggedright]
+    \item \texttt{home.html}: hero editorial cu statistici agregate live, catalog de funcționalități filtrabile pe categorii și provocări recomandate.
+    \item \texttt{challenges.html} și \texttt{challenge-detail.html}: filtrare după text, dificultate (\texttt{EASY}, \texttt{MEDIUM}, \texttt{HARD}, \texttt{PRO}) și status (\texttt{ACTIVE}, \texttt{EXPIRED}, \texttt{COMPLETED}, \texttt{CANCELLED}), bare de progres comunitar și formular de logare ture. Câmpul \texttt{participants\_count} numără totalul turelor înregistrate (afișat ca \quotedblbase{}Ture\textquotedblright{} în UI).
+    \item \texttt{admin.html}: panou complet de administrare pentru provocări, funcționalități și lista utilizatorilor.
+\end{itemize}
+
+Stilizarea (\texttt{static/css/style.css}) urmează direcția \emph{Alpine Telemetry \& Carpathian Road Cycling} (\texttt{DESIGN.md}): fundal mineral cald (\texttt{\#F5F3EE}), accente Carpathian Pine (\texttt{\#1B4332}) și Peloton Orange (\texttt{\#E85D04}), cu tipografie tabulară monospațiată pentru toate valorile de telemetrie.
+
+\clearpage
+\section{Interfața în Execuție (Capturi de Ecran)}
+{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
+\noindent\begin{minipage}{\textwidth}
+    \centering
+    \color{slate}\fbox{\includegraphics[width=0.92\textwidth, height=0.39\textheight, keepaspectratio]{screenshots/home.png}}\par
+    \vspace{4pt}
+    {\small\itshape\color{slate} Pagina principală (\texttt{/}): sumar comunitate, feed SSE live, funcționalități și provocări recente.\par}
+\end{minipage}
+
+\vspace{16pt}
+
+\noindent\begin{minipage}{\textwidth}
+    \centering
+    \color{slate}\fbox{\includegraphics[width=0.92\textwidth, height=0.39\textheight, keepaspectratio]{screenshots/challenges.png}}\par
+    \vspace{4pt}
+    {\small\itshape\color{slate} Lista provocărilor (\texttt{/challenges}): căutare și filtrare după dificultate/status.\par}
+\end{minipage}
+
+\clearpage
+
+\noindent\begin{minipage}{\textwidth}
+    \centering
+    \color{slate}\fbox{\includegraphics[width=0.92\textwidth, height=0.39\textheight, keepaspectratio]{screenshots/challenge-detail.png}}\par
+    \vspace{4pt}
+    {\small\itshape\color{slate} Detaliu provocare (\texttt{/challenges/1}): progres comunitar, istoric ture și formular de înregistrare.\par}
+\end{minipage}
+
+\vspace{16pt}
+
+\noindent\begin{minipage}{\textwidth}
+    \centering
+    \color{slate}\fbox{\includegraphics[width=0.92\textwidth, height=0.39\textheight, keepaspectratio]{screenshots/admin.png}}\par
+    \vspace{4pt}
+    {\small\itshape\color{slate} Panoul de administrare (\texttt{/admin}): gestionare provocări, funcționalități și utilizatori.\par}
+\end{minipage}}
+
+% ==================== CAPITOLUL 6 ====================
+\chapter{Testare, Rulare și Concluzii}
+
+\section{Testare Unitară}
+Clasa \texttt{CyclingChallengeServiceTest} validează regulile critice de business folosind \textbf{JUnit 5} și \textbf{Mockito}, fără dependență de baza de date:
+\begin{itemize}
+    \item \texttt{getChallengeByIdMarksPastChallengeAsExpiredUsingInjectedClock}: verifică marcarea automată ca \texttt{EXPIRED} și calculul procentului de progres folosind \texttt{Clock.fixed}.
+    \item \texttt{addEntryToChallengeUsesInjectedUserProviderAndPublishesEvent}: verifică actualizarea kilometrilor totali, a numărului de participanți și publicarea evenimentului SSE \texttt{ENTRY\_ADDED} (verificat cu \texttt{ArgumentCaptor}).
+    \item \texttt{addEntryToExpiredChallengeThrowsBadRequest}: garantează respingerea turelor pe provocări expirate și absența notificărilor SSE.
+    \item \texttt{communityStatsAggregatesActiveAndExpiredChallenges}: validează agregarea corectă a statisticilor comunității în \texttt{CommunityStatsService}.
+\end{itemize}
+
+\section{Rulare Locală}
+Pornirea proiectului necesită Docker (pentru PostgreSQL 16) și Maven / Java 17:
+\begin{lstlisting}[language=bash]
+# 1. Pornirea bazei de date PostgreSQL in container
+docker compose up -d
+
+# 2. Rularea testelor unitare
+mvn test
+
+# 3. Pornirea aplicatiei (migrarile Flyway V1-V6 ruleaza automat)
+mvn spring-boot:run
+# Aplicatia este disponibila la: http://localhost:8080
+\end{lstlisting}
+
+\section{Concluzii}
+Proiectul \textbf{VeloApp} demonstrează integrarea coerentă a practicilor moderne de dezvoltare web în ecosistemul Spring Boot: arhitectură curată cu DI prin constructor și DTO-uri imutabile, versionare reproductibilă a bazei de date cu Flyway + \texttt{ddl-auto: validate}, securitate în profunzime cu Spring Security 6, comunicare live prin SSE și testare unitară deterministă.
+
+% ==================== BIBLIOGRAFIE SI WEBOGRAFIE ====================
+\chapter*{Bibliografie și Webografie}
+\addcontentsline{toc}{chapter}{Bibliografie și Webografie}
+\markboth{Bibliografie și Webografie}{Bibliografie și Webografie}
+
+\section*{Bibliografie}
+\begin{enumerate}[label={[\arabic*]}, leftmargin=2.2em, itemsep=4pt]
+    \item Craig Walls, \emph{Spring in Action}, 6th Edition, Manning Publications, 2022.
+    \item Laurentiu Spilca, \emph{Spring Security in Action}, 2nd Edition, Manning Publications, 2024.
+    \item Robert C. Martin, \emph{Clean Architecture: A Craftsman's Guide to Software Structure and Design}, Prentice Hall, 2017.
+\end{enumerate}
+
+\section*{Webografie}
+\begin{enumerate}[label={[W\arabic*]}, leftmargin=2.5em, itemsep=4pt]
+    \item Spring Boot Reference Documentation (v3.4.x) — \url{https://docs.spring.io/spring-boot/index.html}
+    \item Spring Security Reference Documentation (v6.x) — \url{https://docs.spring.io/spring-security/reference/index.html}
+    \item Spring Data JPA Reference Documentation — \url{https://docs.spring.io/spring-data/jpa/reference/index.html}
+    \item Thymeleaf Documentation \& Spring Security Integration — \url{https://www.thymeleaf.org/documentation.html}
+    \item Flyway Database Migrations Documentation — \url{https://documentation.red-gate.com/fd}
+    \item PostgreSQL 16 Official Documentation — \url{https://www.postgresql.org/docs/16/index.html}
+    \item MDN Web Docs — \emph{Using Server-Sent Events (SSE)} — \url{https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events}
+    \item JUnit 5 User Guide \& Mockito Framework Documentation — \url{https://junit.org/junit5/docs/current/user-guide/} și \url{https://javadoc.io/doc/org.mockito/mockito-core/latest/}
+    \item Docker Compose Documentation — \url{https://docs.docker.com/compose/}
+\end{enumerate}
+
+\end{document}

@@ -5,7 +5,7 @@
 -- 1. Utilizatori (1 Admin si 2 Ciclisti)
 INSERT INTO users (username, email, password_hash, first_name, last_name, role)
 VALUES
-    ('admin_marco', 'marco.admin@veloapp.ro', '$2a$10$dummyHashForAdminAccount12345678901234567890', 'Marco', 'Popescu', 'ADMIN'),
+    ('admin_marco', 'marco.admin@veloapp.ro', '$2a$10$dummyHashForAdminAccount12345678901234567890', 'Marco', 'Mihalca', 'ADMIN'),
     ('alex_rider',  'alex.ionescu@veloapp.ro', '$2a$10$dummyHashForUserAccount123456789012345678901', 'Alexandru', 'Ionescu', 'USER'),
     ('elena_mtb',   'elena.radulescu@veloapp.ro', '$2a$10$dummyHashForUserAccount223456789012345678902', 'Elena', 'Radulescu', 'USER');
 
@@ -49,7 +49,7 @@ VALUES
         4
     );
 
--- 3. Provocari / Trasee de ciclism (cu timer de expirare in viitor)
+-- 3. Provocari / Trasee de ciclism (2 expirate, 2 active valide pentru marti 12.01.2027)
 INSERT INTO cycling_challenges (
     title, description, location, difficulty,
     route_distance_km, elevation_gain_m, target_total_km,
@@ -66,7 +66,7 @@ VALUES
         2500.00,
         315.50,
         3,
-        CURRENT_TIMESTAMP + INTERVAL '7 days',
+        TIMESTAMP '2027-01-19 23:59:59',
         'ACTIVE',
         1
     ),
@@ -80,8 +80,8 @@ VALUES
         1000.00,
         135.00,
         2,
-        CURRENT_TIMESTAMP + INTERVAL '3 days',
-        'ACTIVE',
+        TIMESTAMP '2026-12-20 23:59:59',
+        'EXPIRED',
         1
     ),
     (
@@ -94,8 +94,8 @@ VALUES
         1500.00,
         76.40,
         1,
-        CURRENT_TIMESTAMP + INTERVAL '5 days',
-        'ACTIVE',
+        TIMESTAMP '2026-12-27 23:59:59',
+        'EXPIRED',
         1
     ),
     (
@@ -108,7 +108,7 @@ VALUES
         1200.00,
         0.00,
         0,
-        CURRENT_TIMESTAMP + INTERVAL '10 days',
+        TIMESTAMP '2027-01-26 23:59:59',
         'ACTIVE',
         1
     );

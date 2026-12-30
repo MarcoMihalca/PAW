@@ -70,5 +70,45 @@ Acest fișier păstrează ideile tehnice cheie pe care să le menționezi la sus
   * Prima verificare se face în filtrul HTTP (`SecurityConfig`) pe baza URL-ului (`requestMatchers`).
   * A doua linie de apărare este adnotarea `@PreAuthorize("hasRole('ADMIN')")` / `@PreAuthorize("isAuthenticated()")` pusă direct pe metodele din `@Service`, care protejează operația indiferent de unde este apelată.
 
+---
+
+### 9. Web Session (Stateful — „tichetul de la garderobă”)
+* **Cum funcționează:**
+  1. Utilizatorul completează formularul `/login` (email + parolă).
+  2. Spring Security verifică parola (hash-uită cu **BCrypt**) în PostgreSQL.
+  3. Serverul creează o **sesiune în memoria lui** (în care ține utilizatorul și rolul `USER`/`ADMIN`) și trimite browserului un cookie `JSESSIONID`.
+  4. La fiecare pagină deschisă, browserul trimite automat cookie-ul `JSESSIONID`, iar serverul verifică sesiunea.
+  5. La `/logout`, serverul șterge sesiunea imediat.
+* **Când se folosește:** aplicații server-side rendered precum **Thymeleaf**.
+* **Avantaje:** foarte puțin cod, logout instant, browserul gestionează tot automat, protecție CSRF integrată de Spring + Thymeleaf.
+
+---
+
+### 10. Testare Automată (`mvn test`) și CI cu GitHub Actions
+* **Ce am integrat:** am adăugat un workflow automat de Continuous Integration în `.github/workflows/ci.yml` care rulează automat suita completă de teste Maven (`mvn -B test`).
+* **Când se activează:** la **fiecare commit nou pe `main`** (inclusiv la **fiecare merge pe `main`**) și la Pull Request-urile către `main` (plus pornire manuală prin `workflow_dispatch`).
+* **Structura suitei de teste (9 teste automate: 7 unitare + 2 de integrare):**
+  * **7 teste unitare** (JUnit 5 + Mockito, izolate, fără DB și fără context Spring):
+    * `CyclingChallengeServiceTest` (5 teste): expirarea provocărilor cu `Clock` injectat, adăugarea turelor + publicarea evenimentului SSE, respingerea turelor pe provocări expirate, agregarea statisticilor în `CommunityStatsService`, precum și sortarea + paginarea provocărilor (`getChallengesPage`).
+    * `UserServiceTest` (2 teste): criptarea parolei cu BCrypt + asignarea automată a rolului `USER` și respingerea înregistrării cu email duplicat (`409 CONFLICT`).
+  * **2 teste de integrare** (`CyclingChallengeRestIntegrationTest` cu `@WebMvcTest`, `MockMvc` și `@Import({SecurityConfig.class, ApiExceptionHandler.class})` — testează real rutele `/api/**`, securitatea `401`/`403` și răspunsul RFC 7807 `ProblemDetail`):
+    1. `unauthenticatedRequestToEntriesReturns401ProblemDetail`: trimite un `GET /api/challenges/1/entries` fără autentificare prin `MockMvc` și verifică că `SecurityConfig` blochează cererea cu **HTTP `401 Unauthorized`** și returnează `application/problem+json` (`ProblemDetail` cu `status: 401`, `title: "Unauthorized"` și `instance`).
+    2. `userRoleCannotCreateChallengeAndReturns403ProblemDetail`: simulează un ciclist cu rol `USER` (`@WithMockUser(roles = "USER")`), trimite un `POST /api/challenges` (rută rezervată `ADMIN`) și verifică că `SecurityConfig` respinge cererea cu **HTTP `403 Forbidden`** și returnează `application/problem+json` (`ProblemDetail` cu `status: 403`, `title: "Forbidden"` și `instance`).
+* **Avantaj:** garantează automat pe GitHub că nicio modificare nu strică build-ul, regulile de business, securitatea sau validările API înainte/după merge pe `main`.
+
+---
+
+### 11. Cerințe Opționale (Bonus) Implementate
+* **Paginare, sortare și filtrare în liste:**
+  * Implementate complet prin `Page<CyclingChallengeDto>` și `Pageable` în `CyclingChallengeService.getChallengesPage(...)`, expuse atât în interfața web (`/challenges`), cât și în API-ul REST (`GET /api/challenges?search=...&difficulty=...&status=...&sort=...&page=0&size=3`).
+  * Suportă căutare după titlu/locație, filtrare după dificultate și status (`ACTIVE`/`EXPIRED`), sortare (după data expirării, km pedalați, distanța traseului, alfabetic A–Z) și navigare pe pagini cu păstrarea tuturor filtrelor active.
+* **Interfață responsive (utilizabilă pe telefon):**
+  * Configurată cu `meta viewport` și reguli CSS `@media` dedicate pentru tabletă și mobil (`900px`, `768px`, `640px`, `480px`) în `static/css/style.css`: bară de navigare adaptivă pe 2 rânduri, grid-uri pe o singură coloană, filtre și butoane dimensionate pentru atingere (touch-friendly `>= 42px`), tabele cu scroll orizontal fin și notificări SSE încadrate corect pe ecrane mici.
+* **Deploy public cu URL funcțional (Render):**
+  * Aplicația este containerizată prin `Dockerfile` multi-stage (Maven + Java 17 JRE), folosește port dinamic `${PORT:8080}` și variabile de mediu (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`) pentru rulare live pe Render cu PostgreSQL gestionat.
+* *(Opționale neimplementate încă: Integrare LLM / Spring AI, Testcontainers, teste E2E în pipeline.)*
+
+
+
 
 
