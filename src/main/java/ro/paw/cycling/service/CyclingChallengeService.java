@@ -1,5 +1,8 @@
 package ro.paw.cycling.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -24,6 +27,7 @@ import ro.paw.cycling.web.form.CreateEntryForm;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -84,6 +88,55 @@ public class CyclingChallengeService {
                 .map(c -> CyclingChallengeDto.fromEntity(c, now))
                 .filter(dto -> status == null || dto.status() == status)
                 .toList();
+    }
+
+    /**
+     * PUBLIC: Returneaza provocari paginate, sortate si filtrate (pentru UI si API REST).
+     */
+    public Page<CyclingChallengeDto> getChallengesPage(
+            String search,
+            DifficultyLevel difficulty,
+            ChallengeStatus status,
+            String sort,
+            Pageable pageable
+    ) {
+        List<CyclingChallengeDto> sorted = getChallenges(search, difficulty, status).stream()
+                .sorted(challengeComparator(sort))
+                .toList();
+
+        int total = sorted.size();
+        int pageSize = Math.max(1, Math.min(pageable.getPageSize(), 50));
+        int pageNumber = Math.max(0, pageable.getPageNumber());
+        int start = Math.min(pageNumber * pageSize, total);
+        int end = Math.min(start + pageSize, total);
+
+        return new PageImpl<>(sorted.subList(start, end), pageable, total);
+    }
+
+    private Comparator<CyclingChallengeDto> challengeComparator(String sort) {
+        String key = sort != null ? sort : "expiresAsc";
+        return switch (key) {
+            case "expiresDesc" -> Comparator.comparing(
+                    CyclingChallengeDto::expiresAt,
+                    Comparator.nullsLast(Comparator.reverseOrder())
+            );
+            case "kmDesc" -> Comparator.comparing(
+                    c -> c.currentTotalKm() != null ? c.currentTotalKm() : BigDecimal.ZERO,
+                    Comparator.reverseOrder()
+            );
+            case "distanceDesc" -> Comparator.comparing(
+                    c -> c.routeDistanceKm() != null ? c.routeDistanceKm() : BigDecimal.ZERO,
+                    Comparator.reverseOrder()
+            );
+            case "titleAsc" -> Comparator.comparing(
+                    CyclingChallengeDto::title,
+                    Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)
+            );
+            default -> Comparator.comparing(
+                    CyclingChallengeDto::expiresAt,
+                    Comparator.nullsLast(Comparator.naturalOrder())
+            );
+        };
     }
 
     public CyclingChallengeDto getChallengeById(Long id) {

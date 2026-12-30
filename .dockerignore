@@ -1,0 +1,10 @@
+.git
+.github
+.idea
+.impeccable
+.env
+target
+docs
+swagger
+*.md
+*.py

@@ -1,6 +1,8 @@
 package ro.paw.cycling.web;
 
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -33,17 +35,30 @@ public class WebChallengeController {
             @RequestParam(required = false) String search,
             @RequestParam(required = false) DifficultyLevel difficulty,
             @RequestParam(required = false) ChallengeStatus status,
+            @RequestParam(defaultValue = "expiresAsc") String sort,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "3") int size,
             Model model
     ) {
-        List<CyclingChallengeDto> challenges = challengeService.getChallenges(search, difficulty, status);
+        int safePage = Math.max(0, page);
+        int safeSize = Math.max(1, Math.min(size, 24));
+        Page<CyclingChallengeDto> challengesPage = challengeService.getChallengesPage(
+                search, difficulty, status, sort, PageRequest.of(safePage, safeSize)
+        );
 
         model.addAttribute("activePage", "challenges");
-        model.addAttribute("challenges", challenges);
+        model.addAttribute("challenges", challengesPage.getContent());
+        model.addAttribute("challengesPage", challengesPage);
         model.addAttribute("difficulties", DifficultyLevel.values());
         model.addAttribute("statuses", ChallengeStatus.values());
         model.addAttribute("search", search != null ? search : "");
         model.addAttribute("selectedDifficulty", difficulty);
         model.addAttribute("selectedStatus", status);
+        model.addAttribute("selectedSort", sort);
+        model.addAttribute("currentPage", challengesPage.getNumber());
+        model.addAttribute("pageSize", safeSize);
+        model.addAttribute("totalPages", challengesPage.getTotalPages());
+        model.addAttribute("totalElements", challengesPage.getTotalElements());
 
         return "challenges";
     }

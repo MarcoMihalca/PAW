@@ -6,6 +6,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.web.server.ResponseStatusException;
 import ro.paw.cycling.domain.entity.ChallengeEntry;
 import ro.paw.cycling.domain.entity.CyclingChallenge;
@@ -136,6 +138,35 @@ class CyclingChallengeServiceTest {
         assertEquals(2, stats.totalChallengesCount());
         assertEquals(new BigDecimal("50.00"), stats.totalLoggedKm());
         assertEquals(4, stats.totalParticipants());
+    }
+
+    @Test
+    void getChallengesPageSortsAndPaginatesResults() {
+        CyclingChallenge lowKm = sampleChallenge(1L, LocalDateTime.of(2026, 6, 20, 10, 0));
+        lowKm.setTitle("Alpha");
+        lowKm.setCurrentTotalKm(new BigDecimal("10.00"));
+
+        CyclingChallenge highKm = sampleChallenge(2L, LocalDateTime.of(2026, 6, 25, 10, 0));
+        highKm.setTitle("Beta");
+        highKm.setCurrentTotalKm(new BigDecimal("300.00"));
+
+        CyclingChallenge midKm = sampleChallenge(3L, LocalDateTime.of(2026, 6, 22, 10, 0));
+        midKm.setTitle("Gamma");
+        midKm.setCurrentTotalKm(new BigDecimal("120.00"));
+
+        when(challengeRepository.findAll()).thenReturn(List.of(lowKm, highKm, midKm));
+
+        Page<CyclingChallengeDto> firstPage = challengeService.getChallengesPage(
+                null, null, null, "kmDesc", PageRequest.of(0, 2)
+        );
+        Page<CyclingChallengeDto> secondPage = challengeService.getChallengesPage(
+                null, null, null, "kmDesc", PageRequest.of(1, 2)
+        );
+
+        assertEquals(3, firstPage.getTotalElements());
+        assertEquals(2, firstPage.getTotalPages());
+        assertEquals(List.of("Beta", "Gamma"), firstPage.getContent().stream().map(CyclingChallengeDto::title).toList());
+        assertEquals(List.of("Alpha"), secondPage.getContent().stream().map(CyclingChallengeDto::title).toList());
     }
 
     private CyclingChallenge sampleChallenge(Long id, LocalDateTime expiresAt) {

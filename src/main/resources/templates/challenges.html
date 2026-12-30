@@ -22,6 +22,8 @@
     </div>
 
     <form class="filter-bar" th:action="@{/challenges}" method="get">
+      <input type="hidden" name="page" value="0" />
+
       <div class="form-group">
         <label for="search">Căutare (titlu / locație)</label>
         <input id="search" name="search" type="text" class="form-control"
@@ -52,11 +54,36 @@
         </select>
       </div>
 
-      <div style="display: flex; gap: 8px;">
-        <button type="submit" class="btn btn-accent">Filtrează</button>
+      <div class="form-group">
+        <label for="sort">Sortare</label>
+        <select id="sort" name="sort" class="form-control">
+          <option value="expiresAsc" th:selected="${selectedSort == 'expiresAsc'}">Expirare (cel mai curând)</option>
+          <option value="expiresDesc" th:selected="${selectedSort == 'expiresDesc'}">Expirare (cel mai târziu)</option>
+          <option value="kmDesc" th:selected="${selectedSort == 'kmDesc'}">KM pedalați (descrescător)</option>
+          <option value="distanceDesc" th:selected="${selectedSort == 'distanceDesc'}">Distanță traseu (descrescător)</option>
+          <option value="titleAsc" th:selected="${selectedSort == 'titleAsc'}">Titlu (A–Z)</option>
+        </select>
+      </div>
+
+      <div class="form-group filter-group--compact">
+        <label for="size">Pe pagină</label>
+        <select id="size" name="size" class="form-control">
+          <option value="3" th:selected="${pageSize == 3}">3</option>
+          <option value="6" th:selected="${pageSize == 6}">6</option>
+          <option value="12" th:selected="${pageSize == 12}">12</option>
+        </select>
+      </div>
+
+      <div class="filter-actions">
+        <button type="submit" class="btn btn-accent">Aplică</button>
         <a th:href="@{/challenges}" class="btn btn-secondary">Resetează</a>
       </div>
     </form>
+
+    <div class="results-meta" th:if="${totalElements > 0}">
+      <span th:text="'Afișate ' + ${#lists.size(challenges)} + ' din ' + ${totalElements} + ' provocări'"></span>
+      <span th:if="${totalPages > 1}" th:text="'Pagina ' + (${currentPage} + 1) + ' din ' + ${totalPages}"></span>
+    </div>
 
     <div th:if="${#lists.isEmpty(challenges)}" class="card-surface">
       <h3>Nicio provocare găsită</h3>
@@ -117,6 +144,30 @@
         </div>
       </article>
     </div>
+
+    <nav class="pagination-bar" aria-label="Paginare provocări" th:if="${totalPages > 1}">
+      <a class="pagination-btn"
+         th:if="${challengesPage.hasPrevious()}"
+         th:href="@{/challenges(page=${currentPage - 1}, size=${pageSize}, search=${search}, difficulty=${selectedDifficulty}, status=${selectedStatus}, sort=${selectedSort})}">
+        &larr; Înapoi
+      </a>
+      <span class="pagination-btn pagination-btn--disabled" th:unless="${challengesPage.hasPrevious()}">&larr; Înapoi</span>
+
+      <a class="pagination-btn"
+         th:each="p : ${#numbers.sequence(0, totalPages - 1)}"
+         th:classappend="${p == currentPage} ? ' pagination-btn--active'"
+         th:text="${p + 1}"
+         th:href="@{/challenges(page=${p}, size=${pageSize}, search=${search}, difficulty=${selectedDifficulty}, status=${selectedStatus}, sort=${selectedSort})}">
+        1
+      </a>
+
+      <a class="pagination-btn"
+         th:if="${challengesPage.hasNext()}"
+         th:href="@{/challenges(page=${currentPage + 1}, size=${pageSize}, search=${search}, difficulty=${selectedDifficulty}, status=${selectedStatus}, sort=${selectedSort})}">
+        Înainte &rarr;
+      </a>
+      <span class="pagination-btn pagination-btn--disabled" th:unless="${challengesPage.hasNext()}">Înainte &rarr;</span>
+    </nav>
   </div>
 </main>
 

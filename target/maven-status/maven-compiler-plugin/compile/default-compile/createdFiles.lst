@@ -1,11 +1,15 @@
+ro\paw\cycling\controller\ApiExceptionHandler.class
 ro\paw\cycling\web\form\CreateFeatureForm.class
+ro\paw\cycling\controller\UserRestController.class
 ro\paw\cycling\repository\CyclingChallengeRepository.class
+ro\paw\cycling\controller\CyclingChallengeRestController.class
 ro\paw\cycling\domain\enums\DifficultyLevel.class
 ro\paw\cycling\security\CustomUserDetailsService.class
 ro\paw\cycling\dto\ChallengeEntryDto.class
 ro\paw\cycling\web\form\CreateEntryForm.class
 ro\paw\cycling\web\WebChallengeController.class
 ro\paw\cycling\web\form\RegisterForm.class
+ro\paw\cycling\config\OpenApiConfig.class
 ro\paw\cycling\service\LiveFeedPublisher.class
 ro\paw\cycling\web\form\CreateChallengeForm.class
 ro\paw\cycling\service\LiveFeedSseService.class
@@ -32,6 +36,7 @@ ro\paw\cycling\domain\entity\AppFeature.class
 ro\paw\cycling\CyclingPortalApplication.class
 ro\paw\cycling\dto\AppFeatureDto.class
 ro\paw\cycling\web\WebAdminController.class
+ro\paw\cycling\controller\AppFeatureRestController.class
 ro\paw\cycling\domain\entity\User.class
 ro\paw\cycling\domain\enums\UserRole.class
 ro\paw\cycling\security\SecurityCurrentUserProvider.class

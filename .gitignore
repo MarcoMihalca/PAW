@@ -9,3 +9,6 @@ genP.py
 *.fdb_latexmk
 *.synctex.gz
 PRODUCT.md
+.env
+target/
+.idea/

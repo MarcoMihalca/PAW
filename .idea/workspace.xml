@@ -5,50 +5,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="f865b2f2-d1b6-4275-a84f-7465ae24eff9" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/httpRequests/2026-11-10T092642.200.json" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/httpRequests/2026-11-10T092642.200.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/httpRequests/2026-11-10T092740.200.json" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/httpRequests/2026-11-10T092740.200.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/httpRequests/2026-11-10T092748.201.json" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/httpRequests/2026-11-10T092748.201.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/NOTE_PREZENTARE_PROFESOR.md" beforeDir="false" afterPath="$PROJECT_DIR$/NOTE_PREZENTARE_PROFESOR.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/CyclingPortalApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/CyclingPortalApplication.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/domain/entity/CyclingChallenge.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/domain/entity/CyclingChallenge.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/dto/CyclingChallengeDto.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/dto/CyclingChallengeDto.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/service/CyclingChallengeService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/service/CyclingChallengeService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/service/LiveFeedSseService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/service/LiveFeedSseService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/web/HomeController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/web/HomeController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/web/WebChallengeController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/web/WebChallengeController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/db/migration/V5__seed_initial_data.sql" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/db/migration/V5__seed_initial_data.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/templates/home.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/templates/home.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/application.yml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/db/migration/V5__seed_initial_data.sql" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/db/migration/V5__seed_initial_data.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/CyclingPortalApplication.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ro/paw/cycling/CyclingPortalApplication.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/config/OpenApiConfig.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/controller/ApiExceptionHandler.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/controller/ApiStatusController.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/controller/AppFeatureController.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/controller/AuthController.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/controller/CyclingChallengeController.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/controller/UserController.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/domain/entity/CyclingChallenge.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ro/paw/cycling/domain/entity/CyclingChallenge.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/domain/enums/ChallengeStatus.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ro/paw/cycling/domain/enums/ChallengeStatus.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/dto/CreateChallengeRequestDto.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/dto/CreateEntryRequestDto.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/dto/CreateFeatureRequestDto.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/dto/CyclingChallengeDto.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ro/paw/cycling/dto/CyclingChallengeDto.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/dto/LoginRequestDto.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/dto/RegisterRequestDto.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/dto/TokenResponseDto.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/security/ProblemDetailSecurityHandler.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/security/SecurityConfig.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ro/paw/cycling/security/SecurityConfig.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/security/TokenService.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/service/AppFeatureService.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ro/paw/cycling/service/AppFeatureService.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/service/CyclingChallengeService.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ro/paw/cycling/service/CyclingChallengeService.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ro/paw/cycling/service/UserService.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ro/paw/cycling/service/UserService.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/cycling-portal-0.0.1-SNAPSHOT.jar" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/cycling-portal-0.0.1-SNAPSHOT.jar.original" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/maven-archiver/pom.properties" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/security/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ro/paw/cycling/security/SecurityConfig.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
