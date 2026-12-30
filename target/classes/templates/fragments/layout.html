@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ro"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:fragment="head(pageTitle)">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title th:text="${pageTitle} + ' — VeloApp'">VeloApp</title>
+  <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+
+<body>
+
+<header class="site-header" th:fragment="navbar(activePage)">
+  <div class="container header-inner">
+    <a class="brand" th:href="@{/}">
+      <span class="brand-mark" aria-hidden="true">V</span>
+      <span>
+        VeloApp
+        <span class="brand-sub">Thymeleaf SSR Portal</span>
+      </span>
+    </a>
+
+    <nav class="nav-links" aria-label="Navigare principală">
+      <a class="nav-link" th:href="@{/}" th:classappend="${activePage == 'home'} ? ' active'">Acasă</a>
+      <a class="nav-link" th:href="@{/challenges}" th:classappend="${activePage == 'challenges'} ? ' active'">Provocări</a>
+      <a class="nav-link" sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" th:classappend="${activePage == 'admin'} ? ' active'">Admin</a>
+    </nav>
+
+    <div class="header-actions">
+      <th:block sec:authorize="isAuthenticated()">
+        <span class="user-pill" sec:authentication="name">user@veloapp.ro</span>
+        <form class="inline-form" th:action="@{/logout}" method="post">
+          <button type="submit" class="btn btn-secondary">Deconectare</button>
+        </form>
+      </th:block>
+
+      <th:block sec:authorize="isAnonymous()">
+        <a class="btn btn-secondary" th:href="@{/login}">Autentificare</a>
+        <a class="btn btn-accent" th:href="@{/register}">Cont nou</a>
+      </th:block>
+    </div>
+  </div>
+</header>
+
+<div class="container" th:fragment="alerts">
+  <div th:if="${successMessage}" class="flash-banner flash-banner--success" role="status" th:text="${successMessage}"></div>
+  <div th:if="${errorMessage}" class="flash-banner flash-banner--error" role="alert" th:text="${errorMessage}"></div>
+  <div th:if="${param.logout}" class="flash-banner flash-banner--info" role="status">Te-ai deconectat cu succes.</div>
+</div>
+
+<footer class="site-footer" th:fragment="footer">
+  <div class="container" style="padding: 28px 24px; border-top: 1px solid var(--border-subtle); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; color: var(--ink-secondary); font-size: var(--text-sm);">
+    <div>
+      <strong>VeloApp</strong> — Portal Comunitate &amp; Provocări de Ciclism (Spring Boot + Thymeleaf + SSE + PostgreSQL)
+    </div>
+    <div style="display: flex; gap: 16px;">
+      <a th:href="@{/}">Acasă</a>
+      <a th:href="@{/challenges}">Provocări</a>
+    </div>
+  </div>
+
+  <!-- Server-Sent Events (SSE) live notification stack -->
+  <div id="sse-toast-stack" class="sse-toast-stack" aria-live="polite"></div>
+
+  <script th:inline="none">
+    (function () {
+      if (typeof EventSource === "undefined") return;
+      const source = new EventSource("/sse/feed");
+      const statusPill = document.getElementById("sse-status-pill");
+      const feedList = document.getElementById("sse-live-list");
+      const toastStack = document.getElementById("sse-toast-stack");
+
+      function updateCounters(data) {
+        const activeEl = document.getElementById("stat-active-challenges");
+        const kmEl = document.getElementById("stat-total-km");
+        const partEl = document.getElementById("stat-total-participants");
+        if (activeEl && data.activeChallengesCount !== null && data.activeChallengesCount !== undefined) {
+          activeEl.textContent = data.activeChallengesCount;
+        }
+        if (kmEl && data.totalLoggedKm !== null && data.totalLoggedKm !== undefined) {
+          kmEl.textContent = Number(data.totalLoggedKm).toFixed(1) + " km";
+        }
+        if (partEl && data.totalParticipants !== null && data.totalParticipants !== undefined) {
+          partEl.textContent = data.totalParticipants;
+        }
+      }
+
+      function renderEvent(data) {
+        updateCounters(data);
+        if (toastStack) {
+          const toast = document.createElement("div");
+          toast.className = "sse-toast";
+          const title = document.createElement("strong");
+          title.textContent = data.title || "Eveniment live";
+          const msg = document.createElement("div");
+          msg.textContent = data.message || "";
+          toast.appendChild(title);
+          toast.appendChild(msg);
+          if (data.challengeId) {
+            const link = document.createElement("a");
+            link.href = "/challenges/" + data.challengeId;
+            link.textContent = "Deschide provocarea";
+            toast.appendChild(link);
+          }
+          toastStack.prepend(toast);
+          setTimeout(() => toast.remove(), 8000);
+        }
+
+        if (feedList) {
+          const empty = feedList.querySelector("[data-empty]");
+          if (empty) empty.remove();
+          const li = document.createElement("li");
+          li.className = "sse-feed-item";
+          li.textContent = (data.title ? data.title + " — " : "") + (data.message || "");
+          feedList.prepend(li);
+          while (feedList.children.length > 4) {
+            feedList.lastElementChild.remove();
+          }
+        }
+      }
+
+      source.addEventListener("connected", function () {
+        if (statusPill) {
+          statusPill.textContent = "SSE LIVE";
+          statusPill.className = "pill-badge pill-badge--active";
+        }
+      });
+
+      source.addEventListener("entry-added", function (e) {
+        renderEvent(JSON.parse(e.data));
+      });
+
+      source.addEventListener("challenge-created", function (e) {
+        renderEvent(JSON.parse(e.data));
+      });
+
+      source.addEventListener("challenge-deleted", function (e) {
+        renderEvent(JSON.parse(e.data));
+      });
+
+      source.onerror = function () {
+        if (statusPill) {
+          statusPill.textContent = "SSE RECONNECT...";
+          statusPill.className = "pill-badge pill-badge--hard";
+        }
+      };
+
+      window.addEventListener("beforeunload", function () {
+        source.close();
+      });
+    })();
+  </script>
+</footer>
+
+</body>
+</html>

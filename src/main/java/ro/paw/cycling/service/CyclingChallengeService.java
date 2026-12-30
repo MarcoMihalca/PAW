@@ -2,7 +2,6 @@ package ro.paw.cycling.service;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -12,15 +11,18 @@ import ro.paw.cycling.domain.entity.User;
 import ro.paw.cycling.domain.enums.ChallengeStatus;
 import ro.paw.cycling.domain.enums.DifficultyLevel;
 import ro.paw.cycling.dto.ChallengeEntryDto;
+import ro.paw.cycling.dto.CommunityStatsDto;
 import ro.paw.cycling.dto.CyclingChallengeDto;
 import ro.paw.cycling.dto.LiveFeedEventDto;
 import ro.paw.cycling.repository.ChallengeEntryRepository;
 import ro.paw.cycling.repository.CyclingChallengeRepository;
 import ro.paw.cycling.repository.UserRepository;
+import ro.paw.cycling.security.CurrentUserProvider;
 import ro.paw.cycling.web.form.CreateChallengeForm;
 import ro.paw.cycling.web.form.CreateEntryForm;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -31,19 +33,28 @@ public class CyclingChallengeService {
     private final CyclingChallengeRepository challengeRepository;
     private final ChallengeEntryRepository entryRepository;
     private final UserRepository userRepository;
-    private final LiveFeedSseService liveFeedSseService;
+    private final LiveFeedPublisher liveFeedPublisher;
+    private final CommunityStatsService communityStatsService;
+    private final CurrentUserProvider currentUserProvider;
+    private final Clock clock;
 
     // Constructor-based Dependency Injection
     public CyclingChallengeService(
             CyclingChallengeRepository challengeRepository,
             ChallengeEntryRepository entryRepository,
             UserRepository userRepository,
-            LiveFeedSseService liveFeedSseService
+            LiveFeedPublisher liveFeedPublisher,
+            CommunityStatsService communityStatsService,
+            CurrentUserProvider currentUserProvider,
+            Clock clock
     ) {
         this.challengeRepository = challengeRepository;
         this.entryRepository = entryRepository;
         this.userRepository = userRepository;
-        this.liveFeedSseService = liveFeedSseService;
+        this.liveFeedPublisher = liveFeedPublisher;
+        this.communityStatsService = communityStatsService;
+        this.currentUserProvider = currentUserProvider;
+        this.clock = clock;
     }
 
     /**
@@ -67,16 +78,18 @@ public class CyclingChallengeService {
             challenges = challengeRepository.findAll();
         }
 
+        LocalDateTime now = LocalDateTime.now(clock);
         return challenges.stream()
                 .filter(c -> difficulty == null || c.getDifficulty() == difficulty)
-                .map(CyclingChallengeDto::fromEntity)
+                .map(c -> CyclingChallengeDto.fromEntity(c, now))
                 .filter(dto -> status == null || dto.status() == status)
                 .toList();
     }
 
     public CyclingChallengeDto getChallengeById(Long id) {
+        LocalDateTime now = LocalDateTime.now(clock);
         return challengeRepository.findById(id)
-                .map(CyclingChallengeDto::fromEntity)
+                .map(c -> CyclingChallengeDto.fromEntity(c, now))
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Provocarea de ciclism cu id=" + id + " nu a fost gasita."
@@ -103,7 +116,6 @@ public class CyclingChallengeService {
 
     /**
      * DOAR UTILIZATORI LOGATI (USER sau ADMIN): Adauga o tura / kilometri la o provocare activa.
-     * Identifica automat utilizatorul curent din SecurityContext (token-ul JWT).
      */
     @Transactional
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
@@ -114,19 +126,15 @@ public class CyclingChallengeService {
                         "Provocarea de ciclism cu id=" + challengeId + " nu exista."
                 ));
 
-        if (challenge.getStatus() != ChallengeStatus.ACTIVE || challenge.getExpiresAt().isBefore(LocalDateTime.now())) {
+        LocalDateTime now = LocalDateTime.now(clock);
+        if (!challenge.isActiveAt(now)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Aceasta provocare a expirat sau nu mai este activa."
             );
         }
 
-        String currentEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        User currentUser = userRepository.findByEmailIgnoreCase(currentEmail)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED,
-                        "Utilizatorul autentificat nu a fost gasit in baza de date."
-                ));
+        User currentUser = getAuthenticatedUser("Utilizatorul autentificat nu a fost gasit in baza de date.");
 
         ChallengeEntry entry = new ChallengeEntry();
         entry.setChallenge(challenge);
@@ -138,13 +146,12 @@ public class CyclingChallengeService {
         ChallengeEntry savedEntry = entryRepository.save(entry);
 
         // Actualizam kilometrii totali colectati si numarul de participari pe provocare
-        challenge.setCurrentTotalKm(challenge.getCurrentTotalKm().add(request.getLoggedKm()));
-        challenge.setParticipantsCount(challenge.getParticipantsCount() + 1);
+        challenge.recordEntry(request.getLoggedKm());
         challengeRepository.save(challenge);
 
         ChallengeEntryDto result = ChallengeEntryDto.fromEntity(savedEntry);
 
-        liveFeedSseService.broadcast("entry-added", buildLiveEvent(
+        liveFeedPublisher.publish("entry-added", buildLiveEvent(
                 "ENTRY_ADDED",
                 "Tură nouă: " + challenge.getTitle(),
                 currentUser.getFirstName() + " " + currentUser.getLastName()
@@ -162,12 +169,8 @@ public class CyclingChallengeService {
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
     public CyclingChallengeDto createChallenge(CreateChallengeForm request) {
-        String currentEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        User adminUser = userRepository.findByEmailIgnoreCase(currentEmail)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED,
-                        "Utilizatorul admin nu a fost gasit."
-                ));
+        User adminUser = getAuthenticatedUser("Utilizatorul admin nu a fost gasit.");
+        LocalDateTime now = LocalDateTime.now(clock);
 
         CyclingChallenge challenge = new CyclingChallenge();
         challenge.setTitle(request.getTitle().trim());
@@ -181,14 +184,14 @@ public class CyclingChallengeService {
         challenge.setParticipantsCount(0);
         challenge.setExpiresAt(request.getExpiresAt() != null
                 ? request.getExpiresAt()
-                : LocalDateTime.now().plusDays(7));
+                : now.plusDays(7));
         challenge.setStatus(ChallengeStatus.ACTIVE);
         challenge.setCreatedBy(adminUser);
 
         CyclingChallenge saved = challengeRepository.save(challenge);
-        CyclingChallengeDto result = CyclingChallengeDto.fromEntity(saved);
+        CyclingChallengeDto result = CyclingChallengeDto.fromEntity(saved, now);
 
-        liveFeedSseService.broadcast("challenge-created", buildLiveEvent(
+        liveFeedPublisher.publish("challenge-created", buildLiveEvent(
                 "CHALLENGE_CREATED",
                 "Provocare nouă: " + saved.getTitle(),
                 "Locație: " + saved.getLocation() + " • Dificultate: " + saved.getDifficulty()
@@ -214,7 +217,7 @@ public class CyclingChallengeService {
         challengeRepository.delete(challenge);
         challengeRepository.flush();
 
-        liveFeedSseService.broadcast("challenge-deleted", buildLiveEvent(
+        liveFeedPublisher.publish("challenge-deleted", buildLiveEvent(
                 "CHALLENGE_DELETED",
                 "Provocare ștearsă: " + title,
                 "Provocarea #" + id + " a fost eliminată de administrator.",
@@ -222,29 +225,24 @@ public class CyclingChallengeService {
         ));
     }
 
-    private LiveFeedEventDto buildLiveEvent(String type, String title, String message, Long challengeId) {
-        List<CyclingChallenge> all = challengeRepository.findAll();
-        LocalDateTime now = LocalDateTime.now();
-        long activeCount = all.stream()
-                .filter(c -> c.getStatus() == ChallengeStatus.ACTIVE
-                        && (c.getExpiresAt() == null || !c.getExpiresAt().isBefore(now)))
-                .count();
-        BigDecimal totalKm = all.stream()
-                .map(c -> c.getCurrentTotalKm() != null ? c.getCurrentTotalKm() : BigDecimal.ZERO)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-        int totalParticipants = all.stream()
-                .mapToInt(c -> c.getParticipantsCount() != null ? c.getParticipantsCount() : 0)
-                .sum();
+    private User getAuthenticatedUser(String notFoundMessage) {
+        String currentEmail = currentUserProvider.getCurrentUserEmail()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, notFoundMessage));
+        return userRepository.findByEmailIgnoreCase(currentEmail)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, notFoundMessage));
+    }
 
+    private LiveFeedEventDto buildLiveEvent(String type, String title, String message, Long challengeId) {
+        CommunityStatsDto stats = communityStatsService.getStats();
         return new LiveFeedEventDto(
                 type,
                 title,
                 message,
                 challengeId,
-                activeCount,
-                totalKm,
-                totalParticipants,
-                LocalDateTime.now()
+                stats.activeChallengesCount(),
+                stats.totalLoggedKm(),
+                stats.totalParticipants(),
+                LocalDateTime.now(clock)
         );
     }
 }

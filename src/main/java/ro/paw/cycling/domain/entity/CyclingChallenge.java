@@ -81,6 +81,27 @@ public class CyclingChallenge {
         }
     }
 
+    public boolean isActiveAt(LocalDateTime now) {
+        return this.status == ChallengeStatus.ACTIVE
+                && (this.expiresAt == null || !this.expiresAt.isBefore(now));
+    }
+
+    public ChallengeStatus effectiveStatus(LocalDateTime now) {
+        if (this.status == ChallengeStatus.ACTIVE
+                && this.expiresAt != null
+                && this.expiresAt.isBefore(now)) {
+            return ChallengeStatus.EXPIRED;
+        }
+        return this.status;
+    }
+
+    public void recordEntry(BigDecimal loggedKm) {
+        BigDecimal current = this.currentTotalKm != null ? this.currentTotalKm : BigDecimal.ZERO;
+        int participants = this.participantsCount != null ? this.participantsCount : 0;
+        this.currentTotalKm = current.add(loggedKm);
+        this.participantsCount = participants + 1;
+    }
+
     public Long getId() {
         return id;
     }

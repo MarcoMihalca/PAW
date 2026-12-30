@@ -1,0 +1,11 @@
+structura.md
+genD.py
+genP.py
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+PRODUCT.md

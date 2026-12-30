@@ -5,6 +5,7 @@ import ro.paw.cycling.domain.enums.ChallengeStatus;
 import ro.paw.cycling.domain.enums.DifficultyLevel;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 
 /**
@@ -29,19 +30,24 @@ public record CyclingChallengeDto(
         String createdByFullName,
         LocalDateTime createdAt
 ) {
-    public static CyclingChallengeDto fromEntity(CyclingChallenge challenge) {
+    public int progressPercent() {
+        if (targetTotalKm == null || targetTotalKm.compareTo(BigDecimal.ZERO) <= 0) {
+            return 0;
+        }
+        BigDecimal current = currentTotalKm != null ? currentTotalKm : BigDecimal.ZERO;
+        int pct = current.multiply(BigDecimal.valueOf(100))
+                .divide(targetTotalKm, 0, RoundingMode.HALF_UP)
+                .intValue();
+        return Math.min(100, Math.max(0, pct));
+    }
+
+    public static CyclingChallengeDto fromEntity(CyclingChallenge challenge, LocalDateTime now) {
         String creatorUsername = challenge.getCreatedBy() != null
                 ? challenge.getCreatedBy().getUsername()
                 : null;
         String creatorFullName = challenge.getCreatedBy() != null
                 ? challenge.getCreatedBy().getFirstName() + " " + challenge.getCreatedBy().getLastName()
                 : null;
-
-        ChallengeStatus effectiveStatus = (challenge.getStatus() == ChallengeStatus.ACTIVE
-                && challenge.getExpiresAt() != null
-                && challenge.getExpiresAt().isBefore(LocalDateTime.now()))
-                ? ChallengeStatus.EXPIRED
-                : challenge.getStatus();
 
         return new CyclingChallengeDto(
                 challenge.getId(),
@@ -55,7 +61,7 @@ public record CyclingChallengeDto(
                 challenge.getCurrentTotalKm(),
                 challenge.getParticipantsCount(),
                 challenge.getExpiresAt(),
-                effectiveStatus,
+                challenge.effectiveStatus(now),
                 creatorUsername,
                 creatorFullName,
                 challenge.getCreatedAt()

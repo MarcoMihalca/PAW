@@ -70,5 +70,18 @@ Acest fișier păstrează ideile tehnice cheie pe care să le menționezi la sus
   * Prima verificare se face în filtrul HTTP (`SecurityConfig`) pe baza URL-ului (`requestMatchers`).
   * A doua linie de apărare este adnotarea `@PreAuthorize("hasRole('ADMIN')")` / `@PreAuthorize("isAuthenticated()")` pusă direct pe metodele din `@Service`, care protejează operația indiferent de unde este apelată.
 
+---
+
+### 9. Web Session (Stateful — „tichetul de la garderobă”)
+* **Cum funcționează:**
+  1. Utilizatorul completează formularul `/login` (email + parolă).
+  2. Spring Security verifică parola (hash-uită cu **BCrypt**) în PostgreSQL.
+  3. Serverul creează o **sesiune în memoria lui** (în care ține utilizatorul și rolul `USER`/`ADMIN`) și trimite browserului un cookie `JSESSIONID`.
+  4. La fiecare pagină deschisă, browserul trimite automat cookie-ul `JSESSIONID`, iar serverul verifică sesiunea.
+  5. La `/logout`, serverul șterge sesiunea imediat.
+* **Când se folosește:** aplicații server-side rendered precum **Thymeleaf**.
+* **Avantaje:** foarte puțin cod, logout instant, browserul gestionează tot automat, protecție CSRF integrată de Spring + Thymeleaf.
+
+
 
 

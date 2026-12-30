@@ -30,9 +30,3 @@ spring:
 server:
   port: 8080
 
-app:
-  jwt:
-    # Cheie secreta HMAC-SHA256 (minim 32 de octeti). In productie vine din variabila de mediu JWT_SECRET.
-    secret: ${JWT_SECRET:cheie-de-laborator-PAW-cycling-portal-schimbati-in-productie-2026}
-    expiration: ${JWT_EXPIRATION:PT1H}
-

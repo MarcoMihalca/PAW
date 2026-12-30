@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import ro.paw.cycling.dto.LiveFeedEventDto;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -13,9 +14,14 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * si trimite notificari in timp real (server -> browser) peste HTTP.
  */
 @Service
-public class LiveFeedSseService {
+public class LiveFeedSseService implements LiveFeedPublisher {
 
     private final List<SseEmitter> emitters = new CopyOnWriteArrayList<>();
+    private final Clock clock;
+
+    public LiveFeedSseService(Clock clock) {
+        this.clock = clock;
+    }
 
     public SseEmitter subscribe() {
         // Timeout 0 = conexiunea ramane deschisa pana cand clientul inchide pagina
@@ -36,7 +42,7 @@ public class LiveFeedSseService {
                     null,
                     null,
                     null,
-                    LocalDateTime.now()
+                    LocalDateTime.now(clock)
             );
             emitter.send(SseEmitter.event().name("connected").data(welcome));
         } catch (Exception ex) {
@@ -46,7 +52,8 @@ public class LiveFeedSseService {
         return emitter;
     }
 
-    public void broadcast(String eventName, LiveFeedEventDto payload) {
+    @Override
+    public void publish(String eventName, LiveFeedEventDto payload) {
         for (SseEmitter emitter : emitters) {
             try {
                 emitter.send(SseEmitter.event().name(eventName).data(payload));

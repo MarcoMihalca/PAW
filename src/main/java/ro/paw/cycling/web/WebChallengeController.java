@@ -16,8 +16,6 @@ import ro.paw.cycling.dto.CyclingChallengeDto;
 import ro.paw.cycling.service.CyclingChallengeService;
 import ro.paw.cycling.web.form.CreateEntryForm;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.List;
 
 @Controller
@@ -65,11 +63,9 @@ public class WebChallengeController {
                 ? challengeService.getEntriesForChallenge(id)
                 : List.of();
 
-        int progressPercent = calculateProgressPercent(challenge);
-
         model.addAttribute("activePage", "challenges");
         model.addAttribute("challenge", challenge);
-        model.addAttribute("progressPercent", progressPercent);
+        model.addAttribute("progressPercent", challenge.progressPercent());
         model.addAttribute("entries", entries);
         model.addAttribute("isAuthenticated", isAuthenticated);
         if (!model.containsAttribute("entryForm")) {
@@ -92,7 +88,7 @@ public class WebChallengeController {
             CyclingChallengeDto challenge = challengeService.getChallengeById(id);
             model.addAttribute("activePage", "challenges");
             model.addAttribute("challenge", challenge);
-            model.addAttribute("progressPercent", calculateProgressPercent(challenge));
+            model.addAttribute("progressPercent", challenge.progressPercent());
             model.addAttribute("entries", challengeService.getEntriesForChallenge(id));
             model.addAttribute("isAuthenticated", true);
             return "challenge-detail";
@@ -107,16 +103,5 @@ public class WebChallengeController {
         }
 
         return "redirect:/challenges/" + id;
-    }
-
-    private int calculateProgressPercent(CyclingChallengeDto challenge) {
-        if (challenge.targetTotalKm() == null || challenge.targetTotalKm().compareTo(BigDecimal.ZERO) <= 0) {
-            return 0;
-        }
-        BigDecimal current = challenge.currentTotalKm() != null ? challenge.currentTotalKm() : BigDecimal.ZERO;
-        int pct = current.multiply(BigDecimal.valueOf(100))
-                .divide(challenge.targetTotalKm(), 0, RoundingMode.HALF_UP)
-                .intValue();
-        return Math.min(100, Math.max(0, pct));
     }
 }
