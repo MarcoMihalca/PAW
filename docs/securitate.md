@@ -1,12 +1,21 @@
-# Arhitectura de Securitate — Cycling Portal (P4)
+# Arhitectura de Securitate — VeloApp (`cycling-portal`)
 
-## 1. Mecanismul ales: Autentificare Stateless cu **JWT (JSON Web Token)**
+## 1. Mecanismul ales: Spring Security 6 — Web Session (Thymeleaf) + HTTP Basic / Session (REST & Swagger)
 
-Pentru platforma web de prezentare și comunitate a aplicației mobile de ciclism am ales **autentificarea bazată pe token-uri JWT (`OAuth2 Resource Server` cu `HMAC-SHA256`)**, din următoarele motive:
-1. **Comunicare asincronă (REST API + JavaScript `fetch`):** Frontend-ul comunică asincron cu backend-ul Spring Boot prin cereri HTTP REST, atașând explicit header-ul `Authorization: Bearer <token>`.
-2. **Compatibilitate directă cu Aplicația Mobilă de Ciclism:** Aceleași endpoint-uri REST (`/api/**`) pot fi consumate atât de portalul web, cât și direct de aplicația mobilă de ciclism (care nu folosește sesiuni/cookie-uri de browser).
-3. **Stateless (`SessionCreationPolicy.STATELESS`):** Serverul nu păstrează sesiuni în memorie (`JSESSIONID`); identitatea (`sub` = email) și rolurile (`roles`) sunt verificate criptografic la fiecare cerere prin semnătura `HMAC-SHA256`.
-4. **Protecție parolă în RAM (`char[]`):** În `LoginRequestDto` și `RegisterRequestDto`, parola este preluată ca `char[]` și suprascrisă imediat cu `'\0'` în blocul `finally`, fără a aștepta Garbage Collector-ul, iar în PostgreSQL este stocată exclusiv ca hash **BCrypt** (`{bcrypt}$2a$10$...`).
+Aplicația folosește **Spring Security 6** ([SecurityConfig.java](../src/main/java/ro/paw/cycling/security/SecurityConfig.java)) cu o configurare coerentă atât pentru interfața web Thymeleaf, cât și pentru API-ul REST documentat cu Swagger UI:
+
+1. **Web Session (Stateful) pentru interfața Thymeleaf:**
+   - Autentificare prin formular (`/login`, parametri `email` și `password`), validată prin [CustomUserDetailsService.java](../src/main/java/ro/paw/cycling/security/CustomUserDetailsService.java) (acceptă email sau username).
+   - Sesiune HTTP cu cookie `JSESSIONID`; la `/logout` sesiunea este invalidată și cookie-ul este șters.
+   - **Protecție CSRF activă** pe toate formularele Thymeleaf (`th:action`).
+2. **API REST (`/api/**`) & Swagger UI (`/swagger-ui.html`):**
+   - Suportă atât sesiunea web activă, cât și autentificarea **HTTP Basic** (butonul **Authorize** din Swagger UI).
+   - CSRF este ignorat exclusiv pe `/api/**`, iar erorile de autentificare/autorizare pe `/api/**` returnează răspunsuri standard **RFC 7807 `ProblemDetail`** (`application/problem+json` cu `401 Unauthorized` / `403 Forbidden`), fără redirect HTML către `/login`.
+3. **Parole criptate cu BCrypt & zero secrete în cod:**
+   - Parolele sunt stocate exclusiv ca hash **BCrypt** (`{bcrypt}$2a$10$...`, prin `PasswordEncoderFactories.createDelegatingPasswordEncoder()`).
+   - La înregistrare ([UserService.java](../src/main/java/ro/paw/cycling/service/UserService.java)), parola este copiată într-un `char[]` (`CharBuffer`) și suprascrisă cu `'\0'` în blocul `finally`.
+   - Toate credențialele externe (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `GEMINI_API_KEY`) sunt citite exclusiv din variabile de mediu (`.env` local ignorat de Git / Render Environment).
+   - **Protecția datelor în Asistentul AI:** [CyclingAiService.java](../src/main/java/ro/paw/cycling/service/CyclingAiService.java) nu include niciodată `passwordHash` sau adresele de email ale utilizatorilor în contextul trimis către LLM.
 
 ---
 
@@ -14,11 +23,11 @@ Pentru platforma web de prezentare și comunitate a aplicației mobile de ciclis
 
 | Rol în DB (`users.role`) | Autoritate Spring Security | Descriere |
 | :--- | :--- | :--- |
-| *(Neautentificat)* | `ROLE_ANONYMOUS` | Vizitator care explorează pagina de prezentare a aplicației mobile și lista de trasee/provocări. |
-| `USER` | `ROLE_USER` | Ciclist înregistrat în aplicație; își poate vedea profilul, poate vedea turele altor cicliști și poate înregistra kilometri la provocările active. |
-| `ADMIN` | `ROLE_ADMIN` | Administratorul platformei; poate adăuga/șterge funcționalități ale aplicației mobile, crea/șterge provocări de ciclism și vizualiza toți utilizatorii. |
+| *(Neautentificat)* | `ROLE_ANONYMOUS` | Vizitator: explorează pagina principală, provocările (căutare, filtrare, sortare, paginare), Asistentul AI, feed-ul SSE și Swagger UI. |
+| `USER` | `ROLE_USER` | Ciclist înregistrat: vizualizează turele comunității și înregistrează kilometri la provocările active. |
+| `ADMIN` | `ROLE_ADMIN` | Administrator: accesează `/admin`, creează/șterge provocări și funcționalități, și vizualizează registrul complet de utilizatori (fără parole). |
 
-### Conturi de test preconfigurate (Migrarea `V5` + `V6`)
+### Conturi de test preconfigurate (Migrațiile `V5` + `V6`)
 | Username | Email | Parolă | Rol |
 | :--- | :--- | :--- | :--- |
 | `admin_marco` | `marco.admin@veloapp.ro` | `admin1234` | `ADMIN` |
@@ -27,24 +36,21 @@ Pentru platforma web de prezentare și comunitate a aplicației mobile de ciclis
 
 ---
 
-## 3. Matricea de Autorizare: Resursă × Rol → Permis / Interzis
+## 3. Matricea de Autorizare: Resursă × Rol
 
 Apărarea este dublă:
-1. **În filtrul HTTP (`SecurityConfig`):** reguli pe URL (`requestMatchers`).
-2. **La nivel de metodă (`@PreAuthorize` în `@Service`):** a doua linie de apărare.
+1. **La nivel HTTP (`SecurityConfig`):** reguli declarative prin `requestMatchers`.
+2. **La nivel de metodă (`@EnableMethodSecurity` + `@PreAuthorize` în `@Service`):** a doua linie de apărare, verificată indiferent de controller.
 
-| Metodă & Rută API | Descriere | Anonim (fără token) | Ciclist (`USER`) | Administrator (`ADMIN`) |
+| Metodă & Rută | Descriere | Anonim | `USER` | `ADMIN` |
 | :--- | :--- | :---: | :---: | :---: |
-| `GET /api` | Indexul rutelor API | ✅ **Permis (200)** | ✅ **Permis (200)** | ✅ **Permis (200)** |
-| `POST /api/auth/login` | Autentificare și obținere JWT | ✅ **Permis (200)** | ✅ **Permis (200)** | ✅ **Permis (200)** |
-| `POST /api/auth/register` | Înregistrare cont nou (`USER`) | ✅ **Permis (201)** | ✅ **Permis (201)** | ✅ **Permis (201)** |
-| `GET /api/features` | Lista funcționalităților aplicației mobile | ✅ **Permis (200)** | ✅ **Permis (200)** | ✅ **Permis (200)** |
-| `GET /api/challenges` | Lista și căutarea provocărilor de ciclism | ✅ **Permis (200)** | ✅ **Permis (200)** | ✅ **Permis (200)** |
-| `GET /api/auth/me` | Datele utilizatorului curent din JWT | ❌ **401 Unauthorized** | ✅ **Permis (200)** | ✅ **Permis (200)** |
-| `GET /api/challenges/{id}/entries` | Vizualizare ture înregistrate la provocare | ❌ **401 Unauthorized** | ✅ **Permis (200)** | ✅ **Permis (200)** |
-| `POST /api/challenges/{id}/entries` | Înregistrare kilometri la o provocare activă | ❌ **401 Unauthorized** | ✅ **Permis (201)** | ✅ **Permis (201)** |
-| `GET /api/users` | Lista tuturor utilizatorilor din DB | ❌ **401 Unauthorized** | ⛔ **403 Forbidden** | ✅ **Permis (200)** |
-| `POST /api/challenges` | Creare provocare nouă de ciclism | ❌ **401 Unauthorized** | ⛔ **403 Forbidden** | ✅ **Permis (201)** |
-| `DELETE /api/challenges/{id}` | Ștergere provocare de ciclism | ❌ **401 Unauthorized** | ⛔ **403 Forbidden** | ✅ **Permis (204)** |
-| `POST /api/features` | Adăugare funcționalitate aplicație mobilă | ❌ **401 Unauthorized** | ⛔ **403 Forbidden** | ✅ **Permis (201)** |
-| `DELETE /api/features/{id}` | Ștergere funcționalitate aplicație mobilă | ❌ **401 Unauthorized** | ⛔ **403 Forbidden** | ✅ **Permis (204)** |
+| `GET /, /challenges, /challenges/{id}, /assistant` | Pagini publice (lista de ture pe `/challenges/{id}` cere login) | ✅ Permis | ✅ Permis | ✅ Permis |
+| `GET /sse/feed` | Flux notificări live Server-Sent Events | ✅ Permis | ✅ Permis | ✅ Permis |
+| `GET /swagger-ui.html`, `/v3/api-docs/**` | Documentație OpenAPI / Swagger UI | ✅ Permis | ✅ Permis | ✅ Permis |
+| `GET/POST /login, /register`, `POST /logout` | Autentificare, creare cont (`USER`) și logout | ✅ Permis | ✅ Permis | ✅ Permis |
+| `GET /api/features`, `GET /api/challenges` | Listare publică DTO-uri (paginare, sortare, filtrare) | ✅ 200 OK | ✅ 200 OK | ✅ 200 OK |
+| `POST /api/ai/chat` | Chat Asistent AI VeloApp (strict pe date publice VeloApp) | ✅ 200 OK | ✅ 200 OK | ✅ 200 OK |
+| `POST /challenges/{id}/entries` | Înregistrare tură (Thymeleaf) | ↪️ Redirect `/login` | ✅ Permis | ✅ Permis |
+| `GET/POST /api/challenges/{id}/entries` | Ture comunitate (REST API) | ❌ 401 `ProblemDetail` | ✅ 200 / 201 | ✅ 200 / 201 |
+| `/admin/**` | Consolă administrare Thymeleaf | ↪️ Redirect `/login` | ⛔ 403 Forbidden | ✅ Permis |
+| `GET /api/users/**`, `POST/DELETE /api/challenges`, `/api/features` | Administrare prin REST API | ❌ 401 `ProblemDetail` | ⛔ 403 `ProblemDetail` | ✅ 200 / 201 / 204 |

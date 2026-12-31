@@ -113,15 +113,16 @@
     \vspace{0.35cm}
     {\sffamily\Large\color{pine} Portal Web de Prezentare și Comunitate pentru Ciclism\par}
     \vspace{0.5cm}
-    {\sffamily\normalsize\color{orange}\texttt{cycling-portal} \textbullet\ Spring Boot 3.4 \textbullet\ Thymeleaf \textbullet\ PostgreSQL \textbullet\ SSE\par}
+    {\sffamily\normalsize\color{orange}\texttt{cycling-portal} \textbullet\ Spring Boot 3.4 \textbullet\ Thymeleaf \textbullet\ REST/Swagger \textbullet\ Spring AI \textbullet\ PostgreSQL \textbullet\ SSE\par}
     \vspace{0.7cm}
     {\color{pine}\rule{\linewidth}{2pt}}\par
 
     \vspace{2.2cm}
     \begin{tabular}{rl}
         \sffamily\bfseries\color{slate} Disciplină: & \sffamily Programarea Aplicațiilor Web (PAW) \\[4pt]
-        \sffamily\bfseries\color{slate} Tehnologii: & \sffamily Java 17, Spring Boot 3.4.2, Spring Security 6, Flyway, PostgreSQL 16 \\[4pt]
-        \sffamily\bfseries\color{slate} Arhitectură: & \sffamily MVC Server-Side Rendering (Thymeleaf) + Live Feed SSE \\[4pt]
+        \sffamily\bfseries\color{slate} Tehnologii: & \sffamily Java 17, Spring Boot 3.4.2, Spring Security 6, Spring AI, Flyway, PostgreSQL \\[4pt]
+        \sffamily\bfseries\color{slate} Arhitectură: & \sffamily MVC Thymeleaf + REST API (OpenAPI / ProblemDetail) + Live Feed SSE \\[4pt]
+        \sffamily\bfseries\color{slate} Deploy Live: & \sffamily \url{https://veloapp-cycling.onrender.com} \\[4pt]
         \sffamily\bfseries\color{slate} Autor: & \sffamily Marco Mihalca \\
     \end{tabular}
 
@@ -157,14 +158,16 @@ Platforma îmbină prezentarea capabilităților aplicației mobile (navigație 
 \toprule
 \textbf{Nivel} & \textbf{Tehnologie} & \textbf{Rol în proiect} \\
 \midrule
-Backend & Java 17, Spring Boot 3.4.2 & Framework principal, configurare și DI \\
-Web / UI & Spring MVC, Thymeleaf & Randare server-side, fragmente și integrare Security \\
+Backend & Java 17, Spring Boot 3.4.2 & Framework principal, configurare, REST API și Constructor DI \\
+Web / UI & Spring MVC, Thymeleaf, CSS & Randare server-side responsive, fragmente și Spring Security Extras \\
+API \& Docs & Springdoc OpenAPI 3, RFC 7807 & Endpoint-uri REST cu DTO-uri, Swagger UI (\texttt{/swagger-ui.html}) și \texttt{ProblemDetail} \\
+LLM / AI & Spring AI 1.1, Google Gemini & Asistent AI (\texttt{gemini-3.5-flash-lite}) strict pe datele VeloApp (\texttt{/assistant}, \texttt{/api/ai/chat}) \\
 Timp real & Server-Sent Events (SSE) & Flux live de notificări server $\rightarrow$ browser (\texttt{/sse/feed}) \\
-Securitate & Spring Security 6, BCrypt & Sesiuni HTTP (\texttt{JSESSIONID}), CSRF, RBAC \\
-Persistență & Spring Data JPA, Hibernate & Acces la date ORM și validare schemă (\texttt{validate}) \\
-Bază de date & PostgreSQL 16, Flyway & Stocare relațională și versionare SQL (\texttt{V1}--\texttt{V6}) \\
-Infrastructură & Docker Compose, Maven & Containerizare PostgreSQL și build automatizat \\
-Testare & JUnit 5, Mockito & Teste unitare izolate pentru logica de business \\
+Securitate & Spring Security 6, BCrypt & Sesiuni HTTP (\texttt{JSESSIONID}), HTTP Basic pt. API/Swagger, CSRF, RBAC \\
+Persistență & Spring Data JPA, Hibernate & Acces la date ORM, paginare (\texttt{Pageable}) și validare schemă (\texttt{validate}) \\
+Bază de date & PostgreSQL, Flyway & Stocare relațională și versionare SQL (\texttt{V1}--\texttt{V6}) \\
+DevOps / Cloud & Docker, Compose, GitHub Actions, Render & Containerizare completă, CI/CD automat și deploy public cu URL funcțional \\
+Testare & JUnit 5, Mockito, Testcontainers, Playwright & 9 teste unitare, 4 teste de integrare (2 cu PostgreSQL real) și 3 teste E2E \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -176,12 +179,13 @@ Aplicația respectă o \textbf{arhitectură stratificată (Layered MVC)}, cu sep
 
 \section{Structura Pachetelor}
 \begin{itemize}[before=\raggedright]
-    \item \texttt{ro.paw.cycling.web} și \texttt{web.form}: controllere MVC Thymeleaf (\texttt{HomeController}, \texttt{WebChallengeController}, \texttt{WebAuthController}, \texttt{WebAdminController}) și clase de tip formular cu validare Jakarta (\texttt{@Valid}).
-    \item \texttt{ro.paw.cycling.controller}: endpoint-ul HTTP de streaming \texttt{LiveFeedSseController} (\texttt{GET /sse/feed}).
-    \item \texttt{ro.paw.cycling.service}: logica de business și tranzacționalitatea (\texttt{CyclingChallengeService}, \texttt{AppFeatureService}, \texttt{UserService}, \texttt{CommunityStatsService}, \texttt{LiveFeedSseService}).
+    \item \texttt{ro.paw.cycling.web} și \texttt{web.form}: controllere MVC Thymeleaf (\texttt{HomeController}, \texttt{WebChallengeController}, \texttt{WebAuthController}, \texttt{WebAdminController}, \texttt{WebAssistantController}) și formulare cu validare Jakarta (\texttt{@Valid}).
+    \item \texttt{ro.paw.cycling.controller}: controllerele REST (\texttt{AppFeatureRestController}, \texttt{CyclingChallengeRestController}, \texttt{UserRestController}, \texttt{AiChatRestController}), handler-ul global \texttt{ApiExceptionHandler} (RFC 7807 \texttt{ProblemDetail}) și endpoint-ul SSE \texttt{LiveFeedSseController} (\texttt{GET /sse/feed}).
+    \item \texttt{ro.paw.cycling.config}: \texttt{OpenApiConfig} pentru documentația interactivă Swagger UI (\texttt{/swagger-ui.html}).
+    \item \texttt{ro.paw.cycling.service}: logica de business și tranzacționalitatea (\texttt{CyclingChallengeService}, \texttt{AppFeatureService}, \texttt{UserService}, \texttt{CommunityStatsService}, \texttt{LiveFeedSseService}, \texttt{CyclingAiService}).
     \item \texttt{ro.paw.cycling.repository}: interfețe Spring Data JPA pentru interogări declarative și derivate.
     \item \texttt{ro.paw.cycling.domain}: entități JPA (\texttt{User}, \texttt{AppFeature}, \texttt{CyclingChallenge}, \texttt{ChallengeEntry}) și enumerări (\texttt{UserRole}, \texttt{DifficultyLevel}, \texttt{ChallengeStatus}, \texttt{FeatureCategory}).
-    \item \texttt{ro.paw.cycling.dto}: \texttt{record}-uri Java imutabile (\texttt{UserSummaryDto}, \texttt{AppFeatureDto}, \texttt{CyclingChallengeDto}, \texttt{ChallengeEntryDto}, \texttt{CommunityStatsDto}, \texttt{LiveFeedEventDto}).
+    \item \texttt{ro.paw.cycling.dto}: \texttt{record}-uri Java imutabile (\texttt{UserSummaryDto}, \texttt{AppFeatureDto}, \texttt{CyclingChallengeDto}, \texttt{ChallengeEntryDto}, \texttt{CommunityStatsDto}, \texttt{LiveFeedEventDto}, \texttt{AiChatRequestDto}, \texttt{AiChatResponseDto}).
     \item \texttt{ro.paw.cycling.security}: configurarea Spring Security (\texttt{SecurityConfig}), \texttt{CustomUserDetailsService} și abstracția \texttt{CurrentUserProvider}.
 \end{itemize}
 
@@ -238,6 +242,8 @@ Securitatea aplicației este implementată cu \textbf{Spring Security 6} folosin
     \item \textbf{Autentificare prin formular și sesiune HTTP:} formularul \texttt{/login} (cu parametrii \texttt{email} și \texttt{password}) validează credențialele prin \texttt{CustomUserDetailsService} și emite cookie-ul de sesiune \texttt{JSESSIONID}. La \texttt{/logout}, sesiunea este invalidată și cookie-ul șters.
     \item \textbf{Protecție CSRF integrată:} activă automat pe toate cererile de modificare (\texttt{POST}), Thymeleaf injectând token-ul CSRF în toate formularele \texttt{th:action}.
     \item \textbf{Criptare BCrypt și protecție în RAM:} parolele sunt stocate exclusiv ca hash BCrypt. \texttt{RegisterForm} primește parola ca \texttt{String} (legare Spring MVC), iar \texttt{UserService.registerUser} o copiază într-un \texttt{char[]} (înfășurat în \texttt{CharBuffer}) și suprascrie tabloul cu \texttt{'\textbackslash 0'} în blocul \texttt{finally}.
+    \item \textbf{API REST, Swagger UI \& \texttt{ProblemDetail}:} rutele \texttt{/api/**} acceptă atât sesiunea activă, cât și autentificare HTTP Basic (butonul \emph{Authorize} din \texttt{/swagger-ui.html}); erorile de validare (\texttt{400}) și autorizare (\texttt{401}/\texttt{403}) pe \texttt{/api/**} sunt returnate în format standard RFC 7807 \texttt{ProblemDetail} (\texttt{application/problem+json}).
+    \item \textbf{Secrete exclusiv în variabile de mediu:} niciun secret (\texttt{DB\_PASSWORD}, \texttt{GEMINI\_API\_KEY}) nu este scris în codul sursă sau în Git, fiind injectat din \texttt{.env} local (ignorat de Git) sau din variabilele de mediu Render.
     \item \textbf{Dubla linie de apărare:} autorizarea este aplicată atât la nivelul filtrului HTTP în \texttt{SecurityConfig} (\texttt{requestMatchers}), cât și la nivel de metodă în stratul \texttt{@Service} prin \texttt{@PreAuthorize("hasRole('ADMIN')")} și \texttt{@PreAuthorize("hasAnyRole('USER', 'ADMIN')")}.
 \end{itemize}
 
@@ -278,11 +284,12 @@ Pentru sincronizarea instantanee a activității din comunitate fără polling r
 Interfața este construită cu șabloane Thymeleaf reutilizând un layout comun (\texttt{fragments/layout.html}) și integrarea \texttt{thymeleaf-extras-springsecurity6} pentru afișarea condiționată a elementelor în funcție de rol:
 \begin{itemize}[before=\raggedright]
     \item \texttt{home.html}: hero editorial cu statistici agregate live, catalog de funcționalități filtrabile pe categorii și provocări recomandate.
-    \item \texttt{challenges.html} și \texttt{challenge-detail.html}: filtrare după text, dificultate (\texttt{EASY}, \texttt{MEDIUM}, \texttt{HARD}, \texttt{PRO}) și status (\texttt{ACTIVE}, \texttt{EXPIRED}, \texttt{COMPLETED}, \texttt{CANCELLED}), bare de progres comunitar și formular de logare ture. Câmpul \texttt{participants\_count} numără totalul turelor înregistrate (afișat ca \quotedblbase{}Ture\textquotedblright{} în UI).
+    \item \texttt{challenges.html} și \texttt{challenge-detail.html}: căutare după text, filtrare după dificultate (\texttt{EASY}--\texttt{PRO}) și status (\texttt{ACTIVE}, \texttt{EXPIRED}, \texttt{COMPLETED}, \texttt{CANCELLED}), \textbf{sortare} (după expirare, km pedalați, distanță traseu, A--Z) și \textbf{paginare} (\texttt{Page<CyclingChallengeDto>} / \texttt{Pageable}), bare de progres comunitar și formular de logare ture.
+    \item \texttt{assistant.html} (\texttt{/assistant}): \textbf{Asistent AI VeloApp} integrat cu \textbf{Spring AI + Google Gemini} (\texttt{gemini-3.5-flash-lite}), cu întrebări rapide și comportament strict pe domeniul VeloApp (încarcă live provocările, cicliștii fără parole/email-uri, turele și funcționalitățile din PostgreSQL și refuză politicos subiectele off-topic).
     \item \texttt{admin.html}: panou complet de administrare pentru provocări, funcționalități și lista utilizatorilor.
 \end{itemize}
 
-Stilizarea (\texttt{static/css/style.css}) urmează direcția \emph{Alpine Telemetry \& Carpathian Road Cycling} (\texttt{DESIGN.md}): fundal mineral cald (\texttt{\#F5F3EE}), accente Carpathian Pine (\texttt{\#1B4332}) și Peloton Orange (\texttt{\#E85D04}), cu tipografie tabulară monospațiată pentru toate valorile de telemetrie.
+Stilizarea (\texttt{static/css/style.css}) urmează direcția \emph{Alpine Telemetry \& Carpathian Road Cycling} (\texttt{DESIGN.md}): fundal mineral cald (\texttt{\#F5F3EE}), accente Carpathian Pine (\texttt{\#1B4332}) și Peloton Orange (\texttt{\#E85D04}), cifre tabulare monospațiate și \textbf{interfață complet responsive} pentru tabletă și telefon (breakpoint-uri \texttt{@media} la \texttt{900px}, \texttt{768px}, \texttt{640px} și \texttt{480px}).
 
 \clearpage
 \section{Interfața în Execuție (Capturi de Ecran)}
@@ -324,14 +331,16 @@ Stilizarea (\texttt{static/css/style.css}) urmează direcția \emph{Alpine Telem
 % ==================== CAPITOLUL 6 ====================
 \chapter{Testare, Rulare și Concluzii}
 
-\section{Testare Unitară}
-Clasa \texttt{CyclingChallengeServiceTest} validează regulile critice de business folosind \textbf{JUnit 5} și \textbf{Mockito}, fără dependență de baza de date:
-\begin{itemize}
-    \item \texttt{getChallengeByIdMarksPastChallengeAsExpiredUsingInjectedClock}: verifică marcarea automată ca \texttt{EXPIRED} și calculul procentului de progres folosind \texttt{Clock.fixed}.
-    \item \texttt{addEntryToChallengeUsesInjectedUserProviderAndPublishesEvent}: verifică actualizarea kilometrilor totali, a numărului de participanți și publicarea evenimentului SSE \texttt{ENTRY\_ADDED} (verificat cu \texttt{ArgumentCaptor}).
-    \item \texttt{addEntryToExpiredChallengeThrowsBadRequest}: garantează respingerea turelor pe provocări expirate și absența notificărilor SSE.
-    \item \texttt{communityStatsAggregatesActiveAndExpiredChallenges}: validează agregarea corectă a statisticilor comunității în \texttt{CommunityStatsService}.
+\section{Testare Automată (Unitare, Integrare, Testcontainers \& E2E) și CI/CD}
+Suita completă cuprinde \textbf{16 teste automate} rulate automat în \textbf{GitHub Actions} (\texttt{.github/workflows/ci.yml}) la fiecare commit sau merge pe \texttt{main}:
+\begin{itemize}[before=\raggedright]
+    \item \textbf{9 teste unitare (JUnit 5 + Mockito):} \texttt{CyclingChallengeServiceTest} (5 teste: expirare cu \texttt{Clock.fixed}, adăugare tură + SSE, blocare provocări expirate, statistici comunitate, sortare + paginare), \texttt{UserServiceTest} (2 teste: hash BCrypt + rol \texttt{USER}, email duplicat \texttt{409}) și \texttt{CyclingAiServiceTest} (2 teste: fallback la lipsa cheii și absența secretelor/email-urilor din contextul AI).
+    \item \textbf{2 teste de integrare Web/Security (\texttt{@WebMvcTest} + \texttt{MockMvc}):} \texttt{CyclingChallengeRestIntegrationTest} validează rutele \texttt{/api/**}, securitatea \texttt{401}/\texttt{403} și formatul RFC 7807 \texttt{ProblemDetail}.
+    \item \textbf{2 teste de integrare cu Testcontainers (\texttt{postgres:16-alpine}):} \texttt{PostgresContainerIntegrationTest} pornește un container real PostgreSQL 16 (identic cu producția), rulează migrațiile Flyway \texttt{V1}--\texttt{V6} și verifică endpoint-ul paginat \texttt{GET /api/challenges} și persistența turelor la \texttt{POST /api/challenges/1/entries}.
+    \item \textbf{3 teste End-to-End (Playwright, job separat \texttt{e2e}):} pornește aplicația reală + PostgreSQL 16 și testează într-un browser Chromium headless pagina principală, filtrarea/paginarea, login-ul + înregistrarea unei ture, restricția \texttt{403} pe \texttt{/admin} pentru \texttt{USER} și accesibilitatea Swagger UI.
 \end{itemize}
+
+\textbf{Deploy public (Render):} aplicația rulează live la \url{https://veloapp-cycling.onrender.com} (Swagger UI la \texttt{/swagger-ui.html}, Asistent AI la \texttt{/assistant}), containerizată cu \texttt{Dockerfile} multi-stage (Maven + Java 17 JRE) și PostgreSQL gestionat în cloud.
 
 \section{Rulare Locală}
 Pornirea proiectului necesită Docker (pentru PostgreSQL 16 și/sau rularea completă containerizată) și, opțional, Maven / Java 17 pentru dezvoltare locală:
