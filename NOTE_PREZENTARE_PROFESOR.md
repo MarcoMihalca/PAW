@@ -113,7 +113,12 @@ Acest fișier păstrează ideile tehnice cheie pe care să le menționezi la sus
   * Configurată cu `meta viewport` și reguli CSS `@media` dedicate pentru tabletă și mobil (`900px`, `768px`, `640px`, `480px`) în `static/css/style.css`: bară de navigare adaptivă pe 2 rânduri, grid-uri pe o singură coloană, filtre și butoane dimensionate pentru atingere (touch-friendly `>= 42px`), tabele cu scroll orizontal fin și notificări SSE încadrate corect pe ecrane mici.
 * **Deploy public cu URL funcțional (Render):**
   * Aplicația este live la `https://veloapp-cycling.onrender.com` (containerizată prin `Dockerfile` multi-stage Maven + Java 17 JRE, port dinamic `${PORT:8080}` și PostgreSQL gestionat în cloud).
-* *(Singura cerință opțională neimplementată: Integrare LLM / Spring AI.)*
+* **Integrare LLM (Spring AI + Google Gemini):**
+  * Integrat prin `spring-ai-starter-model-google-genai` (Spring AI `1.1.0`, model `gemini-3.5-flash-lite`) cu injectare prin constructor a `ObjectProvider<ChatClient.Builder>` în `CyclingAiService`.
+  * Expune endpoint-ul `POST /api/ai/chat` (documentat în Swagger UI, cu validare `@Valid`) și interfața web responsive `/assistant` (accesibilă din bara de navigare).
+  * **Comportament strict de domeniu (guardrails + context real din DB):** încarcă live din PostgreSQL provocările (active/expirate), utilizatorii/cicliștii (fără parole/email-uri), turele lor și funcționalitățile aplicației, și instruiește modelul să răspundă **exclusiv** la întrebări despre VeloApp (refuzând politicos întrebările off-topic).
+  * **Securitate & reziliență:** cheia `GEMINI_API_KEY` stă exclusiv în variabile de mediu (`.env` local ignorat de Git / Render Environment); dacă lipsește la rularea pe altă mașină (`docker compose up` fără cheie), aplicația pornește normal și informează utilizatorul unde să o adauge.
+* *(Toate cele **6/6 cerințe opționale (bonus)** sunt implementate!)*
 
 
 

@@ -44,7 +44,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/css/**", "/favicon.svg", "/error").permitAll()
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                        .requestMatchers("/", "/challenges", "/challenges/*", "/login", "/register", "/sse/**").permitAll()
+                        .requestMatchers("/", "/challenges", "/challenges/*", "/assistant", "/login", "/register", "/sse/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/ai/chat").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/features", "/api/features/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/challenges", "/api/challenges/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/challenges/*/entries").hasAnyRole("USER", "ADMIN")

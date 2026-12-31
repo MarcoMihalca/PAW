@@ -31,6 +31,7 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-cycling_db}
       DB_USERNAME: ${DB_USERNAME:?Set DB_USERNAME in .env}
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
 
 volumes:
   cycling_pgdata:

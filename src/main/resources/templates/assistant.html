@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ro"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Asistent AI VeloApp')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: navbar(${activePage})}"></header>
+
+<main id="main-content" class="page-section">
+  <div class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="section-heading">
+      <div>
+        <h1>Asistent AI VeloApp</h1>
+        <p style="color: var(--ink-secondary); font-size: var(--text-sm);">
+          Întreabă despre provocările active sau expirate, cicliștii din comunitate, turele înregistrate și funcționalitățile VeloApp.
+        </p>
+      </div>
+      <span class="pill-badge"
+            th:classappend="${aiConfigured} ? ' pill-badge--active' : ' pill-badge--hard'"
+            th:text="${aiConfigured} ? 'SPRING AI • GEMINI ACTIV' : 'NECESITĂ GEMINI_API_KEY'">
+        SPRING AI • GEMINI
+      </span>
+    </div>
+
+    <div th:if="${!aiConfigured}" class="flash-banner flash-banner--info" style="margin-top: 0;">
+      <span>
+        Pentru a activa răspunsurile AI local, adaugă cheia Google Gemini în fișierul <code>.env</code> la <code>GEMINI_API_KEY=...</code> și repornește aplicația (vezi <code>README.md</code>).
+      </span>
+    </div>
+
+    <section class="chat-shell card-surface">
+      <div class="quick-prompts" aria-label="Întrebări rapide">
+        <button type="button" class="quick-prompt-btn" data-prompt="Ce provocări active și ce provocări expirate există acum?">
+          Ce provocări active și expirate există?
+        </button>
+        <button type="button" class="quick-prompt-btn" data-prompt="Cine sunt cicliștii comunității și cine a pedalat cei mai mulți kilometri?">
+          Clasament cicliști &amp; km totali
+        </button>
+        <button type="button" class="quick-prompt-btn" data-prompt="Ce ture a înregistrat Elena și la ce provocări?">
+          Turele Elenei
+        </button>
+        <button type="button" class="quick-prompt-btn" data-prompt="Ce traseu activ din VeloApp îmi recomanzi și ce diferență de nivel are?">
+          Recomandare traseu activ
+        </button>
+      </div>
+
+      <div id="chat-messages" class="chat-messages" aria-live="polite">
+        <div class="chat-bubble chat-bubble--ai">
+          <strong>Asistent VeloApp</strong>
+          <p>
+            Salut! Sunt asistentul AI al comunității VeloApp (Spring AI + Google Gemini).
+            Te pot ajuta strict cu informații reale din baza de date despre provocările de ciclism, utilizatori, turele lor și funcționalitățile aplicației. Cu ce începem?
+          </p>
+        </div>
+      </div>
+
+      <form id="chat-form" class="chat-input-row">
+        <label for="chat-input" class="sr-only">Întrebarea ta pentru Asistentul VeloApp</label>
+        <input id="chat-input"
+               type="text"
+               maxlength="500"
+               class="form-control"
+               placeholder="Ex: Câte ture sunt pe Transfăgărășan și cine le-a înregistrat?"
+               required />
+        <button id="chat-send-btn" type="submit" class="btn btn-accent">Trimite</button>
+      </form>
+    </section>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<script th:inline="none">
+  (function () {
+    const form = document.getElementById("chat-form");
+    const input = document.getElementById("chat-input");
+    const sendBtn = document.getElementById("chat-send-btn");
+    const messages = document.getElementById("chat-messages");
+    const quickButtons = document.querySelectorAll(".quick-prompt-btn");
+
+    function appendMessage(role, author, text) {
+      const bubble = document.createElement("div");
+      bubble.className = "chat-bubble " + (role === "user" ? "chat-bubble--user" : "chat-bubble--ai");
+
+      const title = document.createElement("strong");
+      title.textContent = author;
+
+      const body = document.createElement("p");
+      body.textContent = text;
+
+      bubble.appendChild(title);
+      bubble.appendChild(body);
+      messages.appendChild(bubble);
+      messages.scrollTop = messages.scrollHeight;
+      return bubble;
+    }
+
+    async function sendPrompt(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+
+      appendMessage("user", "Tu", trimmed);
+      input.value = "";
+      input.disabled = true;
+      sendBtn.disabled = true;
+      sendBtn.textContent = "Se gândește...";
+
+      const loading = appendMessage("ai", "Asistent VeloApp", "Analizez datele comunității VeloApp...");
+
+      try {
+        const res = await fetch("/api/ai/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: trimmed })
+        });
+        const data = await res.json();
+        loading.remove();
+
+        if (!res.ok) {
+          const errMsg = data.detail || "Nu s-a putut procesa cererea.";
+          appendMessage("ai", "Asistent VeloApp", errMsg);
+        } else {
+          appendMessage("ai", "Asistent VeloApp", data.reply || "Fără răspuns.");
+        }
+      } catch (err) {
+        loading.remove();
+        appendMessage("ai", "Asistent VeloApp", "Eroare de rețea la comunicarea cu serverul.");
+      } finally {
+        input.disabled = false;
+        sendBtn.disabled = false;
+        sendBtn.textContent = "Trimite";
+        input.focus();
+      }
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      sendPrompt(input.value);
+    });
+
+    quickButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        sendPrompt(btn.getAttribute("data-prompt") || "");
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>

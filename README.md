@@ -8,6 +8,7 @@
 
 ![Java 17](https://img.shields.io/badge/Java_17-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot_3.4-6DB33F?style=flat-square&logo=springboot&logoColor=white)
+![Spring AI](https://img.shields.io/badge/Spring_AI_+_Gemini-4285F4?style=flat-square&logo=googlegemini&logoColor=white)
 ![Spring Security](https://img.shields.io/badge/Spring_Security-6DB33F?style=flat-square&logo=springsecurity&logoColor=white)
 ![Thymeleaf](https://img.shields.io/badge/Thymeleaf-005F0F?style=flat-square&logo=thymeleaf&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL_16-4169E1?style=flat-square&logo=postgresql&logoColor=white)
@@ -26,7 +27,8 @@
 - **Înregistrare ture** — utilizatorii autentificați adaugă kilometri, viteză medie și comentarii la provocările active.
 - **Notificări în timp real (SSE)** — feed live pe pagina principală care actualizează instant statisticile comunității fără reîncărcarea paginii.
 - **Panou de administrare** — gestionare provocări, funcționalități și utilizatori, accesibil doar pentru `ADMIN`.
-- **API REST & Swagger UI** — endpoint-uri JSON cu DTO-uri (`/api/features`, `/api/challenges`, `/api/users`), erori standard `ProblemDetail` și documentație interactivă la `/swagger-ui.html`.
+- **Asistent AI VeloApp (Spring AI + Google Gemini)** — chat dedicat (`/assistant`, `POST /api/ai/chat`) care răspunde strict pe baza datelor reale din baza de date despre provocări, cicliști, turele înregistrate și funcționalități.
+- **API REST & Swagger UI** — endpoint-uri JSON cu DTO-uri (`/api/features`, `/api/challenges`, `/api/users`, `/api/ai/chat`), erori standard `ProblemDetail` și documentație interactivă la `/swagger-ui.html`.
 
 ---
 
@@ -60,6 +62,12 @@ docker compose up --build
 ```
 
 > **Notă (schimbare parolă DB):** PostgreSQL setează parola doar la prima inițializare a volumului `cycling_pgdata`. Dacă modifici ulterior `DB_PASSWORD` în `.env`, rulează mai întâi `docker compose down -v` (șterge volumul vechi și reinițializează baza de date cu parola nouă), apoi `docker compose up --build`.
+>
+> **Notă (activare Asistent AI / Google Gemini la rulare locală):** Aplicația pornește și funcționează complet și **fără** cheie API (toate paginile, autentificarea, provocările, SSE și Swagger UI merg normal). Pentru a activa răspunsurile **Asistentului AI** (`/assistant` și `POST /api/ai/chat`) la rularea locală cu `docker compose up --build`, adaugă cheia ta gratuită din [Google AI Studio](https://aistudio.google.com/apikey) în fișierul `.env` din rădăcina proiectului:
+> ```env
+> GEMINI_API_KEY=cheia_ta_google_gemini
+> ```
+> *(Pe varianta live de pe Render, cheia este deja configurată ca variabilă de mediu — Asistentul AI funcționează direct.)*
 
 ### Varianta 2 — Dezvoltare locală cu Maven
 Ai nevoie de **Docker Desktop**, **Java 17** și **Maven**:

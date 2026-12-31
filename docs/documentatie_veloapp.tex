@@ -351,6 +351,8 @@ mvn spring-boot:run
 
 \textbf{Notă privind reinițializarea parolei bazei de date:} containerul PostgreSQL setează parola din \texttt{DB\_PASSWORD} doar la prima inițializare a volumului Docker \texttt{cycling\_pgdata}. Dacă modifici ulterior parola în \texttt{.env}, rulează mai întâi \texttt{docker compose down -v} pentru a șterge volumul vechi și a reinițializa baza de date cu parola nouă, urmat de \texttt{docker compose up --build}.
 
+\textbf{Configurarea cheii API pentru Asistentul AI (Spring AI + Google Gemini):} aplicația pornește și funcționează complet și fără cheia API, însă pentru activarea chat-ului AI (\texttt{/assistant} și \texttt{POST /api/ai/chat}) în rularea locală cu \texttt{docker compose up}, se adaugă o cheie Google Gemini (obținută gratuit din \url{https://aistudio.google.com/apikey}) în fișierul \texttt{.env} din rădăcina proiectului la variabila \texttt{GEMINI\_API\_KEY=...}. Cheia nu este stocată niciodată în codul sursă sau în Git (fișierul \texttt{.env} este inclus în \texttt{.gitignore}), iar în producție (Render) este injectată ca variabilă de mediu.
+
 \section{Concluzii}
 Proiectul \textbf{VeloApp} demonstrează integrarea coerentă a practicilor moderne de dezvoltare web în ecosistemul Spring Boot: arhitectură curată cu DI prin constructor și DTO-uri imutabile, versionare reproductibilă a bazei de date cu Flyway + \texttt{ddl-auto: validate}, securitate în profunzime cu Spring Security 6, comunicare live prin SSE și testare unitară deterministă.
 
