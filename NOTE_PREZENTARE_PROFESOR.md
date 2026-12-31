@@ -104,14 +104,16 @@ Acest fișier păstrează ideile tehnice cheie pe care să le menționezi la sus
 ### 11. Cerințe Opționale (Bonus) Implementate
 * **Testcontainers (teste de integrare pe aceeași bază de date ca în producție):**
   * `PostgresContainerIntegrationTest` pornește automat un container Docker `postgres:16-alpine` (identic cu producția), aplică migrațiile Flyway `V1`–`V6` și rulează teste end-to-end API → Service → JPA → PostgreSQL, inclusiv în GitHub Actions (`ubuntu-latest` are Docker preinstalat).
+* **Teste End-to-End (E2E) rulate în pipeline (Playwright):**
+  * Job-ul `e2e` din `.github/workflows/ci.yml` pornește automat PostgreSQL 16 + aplicația Spring Boot reală și rulează 3 teste Playwright în browser Chromium headless (`e2e/tests/veloapp.spec.js`): verificarea paginii principale + filtrare/paginare pe `/challenges`, autentificare reală ca `USER` + înregistrare tură pe `/challenges/1`, și verificarea restricției `403` pe `/admin` + `200` pe `/swagger-ui/index.html`.
 * **Paginare, sortare și filtrare în liste:**
   * Implementate complet prin `Page<CyclingChallengeDto>` și `Pageable` în `CyclingChallengeService.getChallengesPage(...)`, expuse atât în interfața web (`/challenges`), cât și în API-ul REST (`GET /api/challenges?search=...&difficulty=...&status=...&sort=...&page=0&size=3`).
   * Suportă căutare după titlu/locație, filtrare după dificultate și status (`ACTIVE`/`EXPIRED`), sortare (după data expirării, km pedalați, distanța traseului, alfabetic A–Z) și navigare pe pagini cu păstrarea tuturor filtrelor active.
 * **Interfață responsive (utilizabilă pe telefon):**
   * Configurată cu `meta viewport` și reguli CSS `@media` dedicate pentru tabletă și mobil (`900px`, `768px`, `640px`, `480px`) în `static/css/style.css`: bară de navigare adaptivă pe 2 rânduri, grid-uri pe o singură coloană, filtre și butoane dimensionate pentru atingere (touch-friendly `>= 42px`), tabele cu scroll orizontal fin și notificări SSE încadrate corect pe ecrane mici.
 * **Deploy public cu URL funcțional (Render):**
-  * Aplicația este containerizată prin `Dockerfile` multi-stage (Maven + Java 17 JRE), folosește port dinamic `${PORT:8080}` și variabile de mediu (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`) pentru rulare live pe Render cu PostgreSQL gestionat.
-* *(Opționale neimplementate încă: Integrare LLM / Spring AI, teste E2E în pipeline.)*
+  * Aplicația este live la `https://veloapp-cycling.onrender.com` (containerizată prin `Dockerfile` multi-stage Maven + Java 17 JRE, port dinamic `${PORT:8080}` și PostgreSQL gestionat în cloud).
+* *(Singura cerință opțională neimplementată: Integrare LLM / Spring AI.)*
 
 
 

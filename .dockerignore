@@ -5,6 +5,7 @@
 .env
 target
 docs
+e2e
 swagger
 *.md
 *.py

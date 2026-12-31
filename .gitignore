@@ -12,3 +12,6 @@ PRODUCT.md
 .env
 target/
 .idea/
+e2e/node_modules/
+e2e/playwright-report/
+e2e/test-results/
