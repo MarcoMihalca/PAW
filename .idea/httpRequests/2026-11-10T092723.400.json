@@ -1,7 +1,0 @@
-{
-  "type": "about:blank",
-  "title": "Eroare la procesarea cererii (400)",
-  "status": 400,
-  "detail": "Aceasta provocare a expirat sau nu mai este activa.",
-  "instance": "/api/challenges/1/entries"
-}

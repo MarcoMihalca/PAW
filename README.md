@@ -59,6 +59,8 @@ cp .env.example .env
 docker compose up --build
 ```
 
+> **Notă (schimbare parolă DB):** PostgreSQL setează parola doar la prima inițializare a volumului `cycling_pgdata`. Dacă modifici ulterior `DB_PASSWORD` în `.env`, rulează mai întâi `docker compose down -v` (șterge volumul vechi și reinițializează baza de date cu parola nouă), apoi `docker compose up --build`.
+
 ### Varianta 2 — Dezvoltare locală cu Maven
 Ai nevoie de **Docker Desktop**, **Java 17** și **Maven**:
 
@@ -67,7 +69,7 @@ Ai nevoie de **Docker Desktop**, **Java 17** și **Maven**:
 cp .env.example .env
 docker compose up -d postgres
 
-# 2. Rulează testele automate (6 unitare + 2 de integrare)
+# 2. Rulează testele automate (7 unitare + 4 de integrare, inclusiv Testcontainers)
 mvn test
 
 # 3. Pornește aplicația (migrațiile Flyway V1–V6 rulează automat)
@@ -75,8 +77,9 @@ mvn spring-boot:run
 ```
 
 După pornire, aplicația este disponibilă la:
-- **Portal Web:** http://localhost:8080
-- **Swagger UI (API REST):** http://localhost:8080/swagger-ui.html
+- **Portal Web (local):** http://localhost:8080
+- **Swagger UI (local):** http://localhost:8080/swagger-ui.html
+- **Deploy public (Render):** https://veloapp-cycling.onrender.com *(Swagger: https://veloapp-cycling.onrender.com/swagger-ui.html)*
 
 ---
 

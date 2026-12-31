@@ -334,18 +334,22 @@ Clasa \texttt{CyclingChallengeServiceTest} validează regulile critice de busine
 \end{itemize}
 
 \section{Rulare Locală}
-Pornirea proiectului necesită Docker (pentru PostgreSQL 16) și Maven / Java 17:
+Pornirea proiectului necesită Docker (pentru PostgreSQL 16 și/sau rularea completă containerizată) și, opțional, Maven / Java 17 pentru dezvoltare locală:
 \begin{lstlisting}[language=bash]
-# 1. Pornirea bazei de date PostgreSQL in container
-docker compose up -d
+# 1. Crearea fisierului .env (variabile de mediu DB_NAME, DB_USERNAME, DB_PASSWORD)
+cp .env.example .env
 
-# 2. Rularea testelor unitare
+# 2a. Pornire completa (PostgreSQL + backend + frontend) cu Docker Compose:
+docker compose up --build
+
+# 2b. Alternativ, dezvoltare locala cu Maven:
+docker compose up -d postgres
 mvn test
-
-# 3. Pornirea aplicatiei (migrarile Flyway V1-V6 ruleaza automat)
 mvn spring-boot:run
-# Aplicatia este disponibila la: http://localhost:8080
+# Aplicatia este disponibila la: http://localhost:8080 (Swagger: /swagger-ui.html)
 \end{lstlisting}
+
+\textbf{Notă privind reinițializarea parolei bazei de date:} containerul PostgreSQL setează parola din \texttt{DB\_PASSWORD} doar la prima inițializare a volumului Docker \texttt{cycling\_pgdata}. Dacă modifici ulterior parola în \texttt{.env}, rulează mai întâi \texttt{docker compose down -v} pentru a șterge volumul vechi și a reinițializa baza de date cu parola nouă, urmat de \texttt{docker compose up --build}.
 
 \section{Concluzii}
 Proiectul \textbf{VeloApp} demonstrează integrarea coerentă a practicilor moderne de dezvoltare web în ecosistemul Spring Boot: arhitectură curată cu DI prin constructor și DTO-uri imutabile, versionare reproductibilă a bazei de date cu Flyway + \texttt{ddl-auto: validate}, securitate în profunzime cu Spring Security 6, comunicare live prin SSE și testare unitară deterministă.
